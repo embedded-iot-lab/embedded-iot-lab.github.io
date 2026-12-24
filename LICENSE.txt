@@ -1,0 +1,8 @@
+© 2026 Mohammed Hamzah Khudhur (محمد حمزة خضر). All rights reserved.
+
+This repository is public so that the work can be viewed and the site used. No licence is granted to copy, modify, redistribute or reuse
+the site, its design, its text or its code, in whole or in part, without the author's written permission.
+
+المستودع عام لعرض العمل واستعمال الموقع فقط. لا يُمنح أي ترخيص بنسخ الموقع أو تصميمه أو نصوصه أو كوده، كلاً أو جزءاً، أو تعديله أو إعادة نشره دون موافقة خطية من صاحبه.
+
+Exception: the third-party components named in THIRD-PARTY.txt belong to their owners and keep their own licences.

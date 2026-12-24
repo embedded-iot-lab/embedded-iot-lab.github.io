@@ -1,0 +1,2 @@
+/*! (c) 2026 Mohammed Hamzah Khudhur. All rights reserved. Copying or reuse without written permission is not allowed. */
+(()=>{(()=>{const t=document.documentElement;let a="ar",e="auto";try{a=localStorage.getItem("mhk-lang")||"ar",e=localStorage.getItem("mhk-mode")||"auto"}catch{}if(a==="en"&&(t.dataset.lang=t.lang="en",t.dir="ltr"),window.claude)return;const n=+new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Baghdad",hour:"numeric",hour12:!1}).format(new Date);t.dataset.theme=e==="dark"||e==="auto"&&(n<6||n>=17)?"dark":"light"})();})();
