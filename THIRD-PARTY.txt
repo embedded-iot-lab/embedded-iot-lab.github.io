@@ -5,6 +5,7 @@ Third-party components
 3. ort.webgpu.min.mjs, ort-wasm-simd-threaded.jsep.mjs, ort-wasm-simd-threaded.jsep.wasm: ONNX Runtime Web, Copyright (c) Microsoft Corporation. MIT License.
 4. face-id.bin: SFace, from OpenCV Zoo, Apache License 2.0, 8-bit version, unchanged.
 5. face-find.bin: YuNet, from OpenCV Zoo, Copyright (c) 2020 Shiqi Yu. MIT License, unchanged.
+6. lips.bin: 68-point face landmark model from face-api.js, Copyright (c) 2018 Vincent Mühler, Copyright (c) Vladimir Mandic. MIT License. Weights converted to half precision ONNX.
 
 MIT License
 
