@@ -3,6 +3,8 @@ Third-party components
 1. people.bin: YOLOX-s, Copyright (c) Megvii Inc. Apache License 2.0. Weights converted to half precision.
 2. body.bin: MoveNet Thunder, Copyright Google LLC. Apache License 2.0. Weights converted to half precision and four gather steps rewritten with equivalent operations.
 3. ort.webgpu.min.mjs, ort-wasm-simd-threaded.jsep.mjs, ort-wasm-simd-threaded.jsep.wasm: ONNX Runtime Web, Copyright (c) Microsoft Corporation. MIT License.
+4. face-id.bin: SFace, from OpenCV Zoo, Apache License 2.0, 8-bit version, unchanged.
+5. face-find.bin: YuNet, from OpenCV Zoo, Copyright (c) 2020 Shiqi Yu. MIT License, unchanged.
 
 MIT License
 
