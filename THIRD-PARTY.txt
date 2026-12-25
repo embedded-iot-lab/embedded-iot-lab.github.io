@@ -6,6 +6,9 @@ Third-party components
 4. face-id.bin: SFace, from OpenCV Zoo, Apache License 2.0, 8-bit version, unchanged.
 5. face-find.bin: YuNet, from OpenCV Zoo, Copyright (c) 2020 Shiqi Yu. MIT License, unchanged.
 6. lips.bin: 68-point face landmark model from face-api.js, Copyright (c) 2018 Vincent Mühler, Copyright (c) Vladimir Mandic. MIT License. Weights converted to half precision ONNX.
+7. speech-enc.bin, speech-dec.bin, speech-tok.bin: Whisper base, Copyright (c) 2022 OpenAI. MIT License. ONNX export by k2-fsa/sherpa-onnx (Apache License 2.0); vocabulary reduced to Arabic and digits, weights partly in half precision.
+8. voice.bin: Silero VAD v4, Copyright (c) 2020-present Silero Team. MIT License. ONNX export by k2-fsa/sherpa-onnx.
+9. sounds.bin: CED-tiny audio tagging model by Heinrich Dinkel et al. (mispeech/ced-tiny, model card: Apache License 2.0). ONNX export by k2-fsa/sherpa-onnx.
 
 MIT License
 
