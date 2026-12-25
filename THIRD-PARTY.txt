@@ -193,3 +193,6 @@ Gesture atlas (gesture-atlas.html): 31 hand photos cropped, with faces blurred, 
 PP-OCRv6 tiny text detection and PP-OCRv5 Arabic mobile recognition (text-find.bin, text-ar.bin)
 PaddleOCR, Copyright (c) PaddlePaddle Authors. Apache License 2.0. https://github.com/PaddlePaddle/PaddleOCR
 ONNX files from https://github.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr-models (Apache License 2.0)
+
+mesh/ (behaviour of the hall: face points)
+MediaPipe Face Mesh (@mediapipe/face_mesh), Copyright (c) The MediaPipe Authors. Apache License 2.0. https://github.com/google-ai-edge/mediapipe
