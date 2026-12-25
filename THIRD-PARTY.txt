@@ -197,3 +197,6 @@ ONNX files from https://github.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr-models 
 
 mesh/ (behaviour of the hall: face points)
 MediaPipe Face Mesh (@mediapipe/face_mesh), Copyright (c) The MediaPipe Authors. Apache License 2.0. https://github.com/google-ai-edge/mediapipe
+
+jsQR 1.4.0 (scan-qr.js) - Apache License 2.0 - https://github.com/cozmo/jsQR
+qrcode-generator 2.0.4 (inside sync.js) - Copyright (c) 2009 Kazuhiko Arase - MIT License - https://github.com/kazuhikoarase/qrcode-generator
