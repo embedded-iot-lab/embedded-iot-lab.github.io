@@ -189,3 +189,7 @@ Apache License 2.0: full text at https://www.apache.org/licenses/LICENSE-2.0
       of your accepting any such warranty or additional liability.
 
 Gesture atlas (gesture-atlas.html): 31 hand photos cropped, with faces blurred, from google-ai-edge/mediapipe test data, Apache License 2.0. Face renders use the "Face Cap" model (bannaflak.com/face-cap); body renders use "Xbot" (Mixamo); both as distributed in the mrdoob/three.js examples.
+
+PP-OCRv6 tiny text detection and PP-OCRv5 Arabic mobile recognition (text-find.bin, text-ar.bin)
+PaddleOCR, Copyright (c) PaddlePaddle Authors. Apache License 2.0. https://github.com/PaddlePaddle/PaddleOCR
+ONNX files from https://github.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr-models (Apache License 2.0)
