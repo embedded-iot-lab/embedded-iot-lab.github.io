@@ -187,3 +187,5 @@ Apache License 2.0: full text at https://www.apache.org/licenses/LICENSE-2.0
       defend, and hold each Contributor harmless for any liability
       incurred by, or claims asserted against, such Contributor by reason
       of your accepting any such warranty or additional liability.
+
+Gesture atlas (gesture-atlas.html): 31 hand photos cropped, with faces blurred, from google-ai-edge/mediapipe test data, Apache License 2.0. Face renders use the "Face Cap" model (bannaflak.com/face-cap); body renders use "Xbot" (Mixamo); both as distributed in the mrdoob/three.js examples.
