@@ -5,7 +5,7 @@
   const num = v => v.split('.').map(Number), newer = (x, y) => { x = num(x); y = num(y); for (let i = 0; i < 4; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
   const get = async f => { const r = await fetch(f, { cache: 'no-store' }); if (!r.ok) throw r.status; return r.text(); };
   let mine = '', base = '', found = '', later = 0, last = 0, armed = 0;
-  const busy = () => { const l = document.getElementById('onlive'); return !!l && !l.hidden; };
+  const busy = () => { const l = document.getElementById('onlive'); const p = document.getElementById('stop'); return !!l && !l.hidden || !!p && !!document.getElementById('stage') && !p.hidden; };
   function show() {
     let b = document.getElementById('upd');
     if (!found || Date.now() < later) return b?.remove();
