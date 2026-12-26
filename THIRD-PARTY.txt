@@ -11,6 +11,7 @@ Third-party components
 9. sounds.bin: CED-tiny audio tagging model by Heinrich Dinkel et al. (mispeech/ced-tiny, model card: Apache License 2.0). ONNX export by k2-fsa/sherpa-onnx.
 10. face-look.bin: facial expression recognition (Progressive Teacher, MobileFaceNet) by Jing Jiang, from OpenCV Zoo, Apache License 2.0, unchanged.
 11. people-fast.bin: YOLOX-tiny, Copyright (c) Megvii Inc. Apache License 2.0. Weights converted to half precision.
+12. clash.1.bin: MoViNet-A0 (Kondratyuk et al.), Copyright Google LLC, Apache License 2.0; PyTorch weights and code by Atze00 (MoViNet-pytorch), Copyright (c) 2021, MIT License. Final layer fitted with "A dataset for automatic violence detection in videos" (Bianculli et al., Data in Brief 33, 2020, doi:10.1016/j.dib.2020.106587), released for research and educational purposes. Weights converted to half precision.
 
 MIT License
 
