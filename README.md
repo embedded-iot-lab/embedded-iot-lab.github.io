@@ -1,4 +1,4 @@
-# منصة تحليل القاعات | Hall Analysis Platform
+# منصة التحليل المرئي الذكي | Smart Visual Analysis Platform
 
 الموقع: https://embedded-iot-lab.github.io/
 
