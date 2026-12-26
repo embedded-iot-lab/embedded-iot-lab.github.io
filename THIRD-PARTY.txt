@@ -10,6 +10,7 @@ Third-party components
 8. voice.bin: Silero VAD v4, Copyright (c) 2020-present Silero Team. MIT License. ONNX export by k2-fsa/sherpa-onnx.
 9. sounds.bin: CED-tiny audio tagging model by Heinrich Dinkel et al. (mispeech/ced-tiny, model card: Apache License 2.0). ONNX export by k2-fsa/sherpa-onnx.
 10. face-look.bin: facial expression recognition (Progressive Teacher, MobileFaceNet) by Jing Jiang, from OpenCV Zoo, Apache License 2.0, unchanged.
+11. people-fast.bin: YOLOX-tiny, Copyright (c) Megvii Inc. Apache License 2.0. Weights converted to half precision.
 
 MIT License
 
