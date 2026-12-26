@@ -8,7 +8,7 @@
   const busy = () => { const l = document.getElementById('onlive'); const p = document.getElementById('stop'); return !!l && !l.hidden || !!p && !!document.getElementById('stage') && !p.hidden; };
   function show() {
     let b = document.getElementById('upd');
-    if (!found || Date.now() < later) return b?.remove();
+    if (!found || Date.now() < later || document.getElementById('scr') && busy()) return b?.remove();
     if (!b) { b = document.createElement('div'); b.id = 'upd'; b.setAttribute('role', 'status'); b.style.cssText = 'position:fixed;z-index:80;inset-inline-start:16px;bottom:16px;max-width:min(420px,calc(100vw - 32px));padding:14px 16px;border-radius:14px;background:#fff;color:#0b2530;border:2px solid #0f6f8c;box-shadow:0 8px 28px #0006;font-size:16px;line-height:1.7'; document.body.append(b); }
     const s = [found, busy(), en(), armed].join(); if (b._s === s) return; b._s = s;
     b.innerHTML = `<b>${a('يوجد إصدار جديد من المنصة', 'A new version of the platform is available')}${found !== '+' ? ' (' + found + ')' : ''}</b><div>${busy() ? a('تحديث الصفحة ينهي التحليل الجاري. أصدر التقرير أولاً إذا كنت تحتاجه.', 'Refreshing ends the running analysis. Issue the report first if you need it.') : a('حدّث الصفحة لتعمل بالإصدار الجديد.', 'Refresh the page to use it.')}</div><div style="display:flex;gap:8px;margin-top:10px"><button type="button" data-u>${armed ? a('اضغط مرة ثانية للتأكيد', 'Press again to confirm') : a('تحديث الصفحة', 'Refresh the page')}</button><button type="button" class="q" data-l style="color:#0b2530;border-color:#0f6f8c">${a('لاحقاً', 'Later')}</button></div>`;
