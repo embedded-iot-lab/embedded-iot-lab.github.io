@@ -10,3 +10,4 @@ Rules for changes in `beta/`:
 - A retrained `.bin` of the same size needs a new file name, because the engine cache knows files by name and size.
 - Google sign-in is registered for `/account.html` only: `redirect_uri` is always that address, in both copies. The answer is finished there and the account is shared.
 - The sw.js cache name keeps the form `hallsite-…` in both copies; the file renames it by itself under `beta/`.
+- `boot.js` keeps the records of each account apart: IndexedDB names starting with `hall-` and the localStorage keys listed in `D` get a suffix for every account but the first. A new localStorage key that holds personal data must match that list; keys for settings must not. Never open a personal store from a worker.
