@@ -1,6 +1,6 @@
 /* التطبيق والإصدار: التثبيت، والتحديث، ورمز QR */
 window.AppInfo = (() => {
-const VERSION = '1.3.0', SITE = 'https://embedded-iot-lab.github.io/drone-lab/', LINK = SITE + 'index.html', NEWS = ['ثمانية أنواع تطير في المحاكي', 'تثبيت GPS شرط للإقلاع، مع خريطة ملاحة وRTK', 'قراءة GPS الحقيقي للجهاز', 'أحدث التقنيات والشركات وتشخيص الأعطال', 'تثبيت الموقع تطبيقًا يعمل دون إنترنت'];
+const VERSION = '1.3.1', SITE = 'https://embedded-iot-lab.github.io/drone-lab/', LINK = SITE + 'index.html', NEWS = ['ثمانية أنواع تطير في المحاكي', 'تثبيت GPS شرط للإقلاع، مع خريطة ملاحة وRTK', 'قراءة GPS الحقيقي للجهاز', 'أحدث التقنيات والشركات وتشخيص الأعطال', 'تثبيت الموقع تطبيقًا يعمل دون إنترنت'];
 const $ = s => document.querySelector(s), here = location.href.startsWith(SITE), ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let ask = null, apk = null, fresh = '';

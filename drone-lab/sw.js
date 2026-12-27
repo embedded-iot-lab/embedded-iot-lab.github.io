@@ -1,5 +1,5 @@
 /* العمل دون اتصال: الشبكة أولًا، والنسخة المحفوظة عند انقطاعها. يولّده build.py */
-const V = 'drone-lab-1.3.0', F = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "vendor/three.min.js", "qr.svg", "style.css", "app.js", "appinfo.js", "content.js", "draw.js", "engine.js", "flight.js", "geo.js", "more.js", "parts.js", "presets.js"];
+const V = 'drone-lab-1.3.1', F = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "vendor/three.min.js", "qr.svg", "style.css", "app.js", "appinfo.js", "content.js", "draw.js", "engine.js", "flight.js", "geo.js", "more.js", "parts.js", "presets.js"];
 addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(F.map(u => new Request(u, { cache: 'reload' })))).then(() => skipWaiting())));
 addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('drone-lab-') && x !== V).map(x => caches.delete(x)))).then(() => clients.claim())));
 addEventListener('fetch', e => {

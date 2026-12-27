@@ -45,6 +45,7 @@
    "src": "shot-phone.png",
    "sizes": "780x1688",
    "type": "image/png",
+   "form_factor": "narrow",
    "label": "محاكي الطيران"
   },
   {
