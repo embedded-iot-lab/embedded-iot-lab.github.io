@@ -67,7 +67,7 @@ const MENU = [
   { l: 'أنواع الطائرات', s: [['types-compare', 'مقارنة الأنواع'], ...Object.entries(C.types).map(([k, t]) => ['types-' + k, t.n])] },
   { l: 'الأجزاء والمكونات', s: partIds.map(k => ['part-' + k, C.parts[k].n]) },
   { l: 'بناء الطائرة', s: [['build-steps', 'خطوات البناء حسب النوع'], ['build-wiring', 'مخطط التوصيل الكهربائي'], ['build-preflight', 'قائمة فحص ما قبل الطيران']] },
-  { l: 'المحاكيات', s: [['sim-main', 'محاكي الطيران الرئيسي'], ['sim-parts', 'محاكيات الأجزاء'], ['sim-survey', 'محاكي تخطيط المسح والفحص'], ['sim-thermal', 'محاكي تشخيص الأعطال الحراري']] },
+  { l: 'المحاكيات', s: [['sim-main', 'محاكي الطيران الرئيسي'], ['sim-parts', 'محاكيات الأجزاء'], ['sim-survey', 'محاكي تخطيط المسح والفحص'], ['sim-thermal', 'محاكي تشخيص الألواح الشمسية'], ['sim-lines', 'محاكي تشخيص خطوط نقل الطاقة']] },
   { l: 'الدليل', s: [['guide-uses', 'التطبيقات الهندسية'], ['guide-tech', 'أحدث التقنيات'], ['guide-firms', 'الشركات المصنّعة'], ['guide-motors', 'دليل اختيار المحركات'], ['guide-faults', 'تشخيص الأعطال'], ['guide-terms', 'المصطلحات الهندسية'], ['guide-safety', 'السلامة والقوانين'], ['guide-about', 'طريقة الحساب وحدودها'], ['guide-app', 'التطبيق والإصدار']] }];
 
 const P = {
@@ -89,6 +89,7 @@ const P = {
   'guide-app': () => AppInfo.html(),
   'sim-survey': () => Survey.html(),
   'sim-thermal': () => Thermal.html(),
+  'sim-lines': () => Lines.html(),
   'guide-uses': () => Survey.uses(),
   'guide-terms': () => band('<h1>المصطلحات الهندسية</h1>', 'sky') + band(table([{ l: 'المصطلح', nf: 1 }, { l: 'بالعربية', nf: 1 }, { l: 'المعنى', nf: 1 }, { l: 'المجال' }], C.gloss)),
   'guide-safety': () => band('<h1>السلامة والقوانين</h1><p style="margin-top:12px">اقرأها قبل شراء القطع.</p>', 'sky') + band(`<h2>${M.law.t}</h2>${M.law.p.map(p => `<p style="margin-top:10px">${p}</p>`).join('')}<p class="cap">المصادر، بتاريخ ${M.DATE}: ${M.law.u.map(u => `<a href="${u[1]}" target="_blank" rel="noopener">${u[0]}</a>`).join('، ')}. هذه معلومات عامة وليست استشارة قانونية.</p>`, 'soft') + band(`<div class="theory" style="margin:0">${C.safety.map(s => `<div><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('')}</div>`),
@@ -120,6 +121,7 @@ function show(keep) {
   if (page === 'guide-app') AppInfo.bind();
   if (page === 'sim-survey') Survey.start();
   if (page === 'sim-thermal') Thermal.start();
+  if (page === 'sim-lines') Lines.start();
   if (page === 'build-steps') { listeners.push(buildSteps); buildSteps(); }
   if (page === 'build-wiring') { const r = () => { $('#wd').innerHTML = Draw.wiring(D, E.TYPES[D.type].n, E); }; listeners.push(r); r(); }
   if (page === 'build-preflight') $('#clr').onclick = () => { for (const k in done) if (k.startsWith('pre-')) delete done[k]; store.set('done', done); show(1); };
