@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Run before every publish: python3 tools/check.py   (needs node). Exit code 1 means: do not publish."""
+"""Run before every publish: python3 tools/check.py   (needs node). Exit code 1 means: do not publish.
+Checks the stable copy (root) and the experimental one (beta/). Changes go to beta/ first: see tools/CHANNELS.md"""
 import base64, glob, hashlib, os, re, shutil, subprocess, sys, tempfile
-os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+if len(sys.argv) < 2: sys.exit(max(subprocess.run([sys.executable, __file__, x]).returncode for x in ('.', 'beta')))
+os.chdir(os.path.join(ROOT, sys.argv[1])); print('beta:' if sys.argv[1] == 'beta' else 'stable:', end=' ', flush=True)
 bad, rd = [], lambda f: open(f, encoding='utf-8').read()
 tmp = tempfile.mkdtemp()
 for f in sorted(glob.glob('*.js')):
@@ -37,4 +40,9 @@ JOINS = {
 for f, need in JOINS.items():
     s = rd(f) if os.path.exists(f) else ''
     bad += [f'{f}: "{x}" is gone; was this file rebuilt from an older copy?' for x in need if x not in s]
+if sys.argv[1] != 'beta':
+    old = json.load(open('tools/stable.json'))['files']
+    ch = [f for f, h in old.items() if not os.path.exists(f) or hashlib.sha256(open(f, 'rb').read()).hexdigest()[:16] != h]
+    ch += [f for f in glob.glob('*.js') + glob.glob('*.html') + glob.glob('*.bin') if f not in old]
+    if ch: bad.append('the stable copy was changed directly: ' + ', '.join(ch) + '. Make the change in beta/ and publish it there; tools/promote.py moves it to all users once the owner agrees. See tools/CHANNELS.md')
 print('\n'.join(bad) or 'OK'); sys.exit(bool(bad))

@@ -1,0 +1,12 @@
+# قناتا التحديث | Update channels
+
+1. كل تعديل يُجرى داخل `beta/` ويُنشر هناك أولاً. تصل النسخة التجريبية إلى حساب المطوّر الذي اختارها من صفحة «الإصدار والتحديثات».
+2. جذر المستودع هو النسخة المستقرة التي يفتحها جميع المستخدمين. لا يُعدَّل مباشرة.
+3. عندما يوافق صاحب المنصة: `python3 tools/promote.py` ينقل `beta/` إلى الجذر، ثم يُنشر.
+4. قبل كل نشر: `python3 tools/check.py`، ويرفض النشر إذا عُدّلت النسخة المستقرة مباشرة.
+
+Rules for changes in `beta/`:
+- Both copies share one browser storage (localStorage, IndexedDB, the `hall-engine` cache). Never raise the version of an existing IndexedDB database or change the shape of stored data in a way the stable copy cannot read: use a new name instead.
+- A retrained `.bin` of the same size needs a new file name, because the engine cache knows files by name and size.
+- `account.html` always opens from the root: Google sign-in is registered for that address only.
+- The sw.js cache name keeps the form `hallsite-…` in both copies; the file renames it by itself under `beta/`.
