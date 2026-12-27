@@ -28,4 +28,13 @@ bad += [f'{f}: stray picture' for f in glob.glob('*.png') if f not in ('icon-192
 import json
 new = json.dumps({x: hashlib.sha256(open(x, 'rb').read()).hexdigest()[:16] for x in lst if os.path.exists(x)}, separators=(',', ':'))
 if not os.path.exists('sw-hash.json') or rd('sw-hash.json') != new: open('sw-hash.json', 'w').write(new); print('sw-hash.json written: add it to the commit')
+# JOINS: calls between files that a file rebuilt from an older copy silently loses. Add yours; remove one only when the feature goes.
+JOINS = {
+    'road-burst.js': ['hallShot?.(', 'hallShots?.link('], 'safety-cars.js': ['hallShots?.top(', 'hallShots?.plate(', 'hallRec?.on'],
+    'road-view.js': ['hallRec?.frame?.('], 'safety.js': ['hallRec?.see(', 'hallId?.', 'hallAct?.', 'hallCars?.'], 'safety-rec.js': ['hallRec=', 'hallShots'],
+    'safety-core.js': ['safety-contact.js', 'safety-strike.js'], 'account.html': ['devices.js'], 'courses.js': ['attendance.js', 'timetable.js', 'record.js'],
+    'safety.html': ['road-shots.js', 'safety-rec.js', 'road-burst.js', 'safety-drive.js']}
+for f, need in JOINS.items():
+    s = rd(f) if os.path.exists(f) else ''
+    bad += [f'{f}: "{x}" is gone; was this file rebuilt from an older copy?' for x in need if x not in s]
 print('\n'.join(bad) or 'OK'); sys.exit(bool(bad))

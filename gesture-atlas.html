@@ -36,4 +36,4 @@ $('g').innerHTML=L.map(x=>`<li><img src="${x.i}" alt="${x.n}" loading="lazy"><h3
 V.forEach(i=>$(i).addEventListener('input',draw));$('x').onclick=()=>{V.forEach(i=>$(i).value='');draw()};
 const H=window.claude?.hot;H?.snapshot?.(()=>Object.fromEntries(V.map(i=>[i,$(i).value])));draw();H?.ready?.(d=>{V.forEach(i=>{if(d?.[i])$(i).value=d[i]});draw()});
 }
-</script></body></html>
+</script><script type="module" src="atlas-en.js"></script></body></html>
