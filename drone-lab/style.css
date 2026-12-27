@@ -67,3 +67,11 @@ footer{background:#15191b;color:#cfd8da}footer a{color:#fff}footer .path p{color
 .fix{min-height:36px;padding:2px 12px;border:1.5px solid var(--ok);border-radius:8px;background:none;color:var(--ok);font-weight:700}.cap .fix{margin:0}
 details.g summary em{font-style:normal;font-size:14px;margin-inline:auto 12px}summary[data-lv=ok] em{color:var(--ok)}summary[data-lv=warn] em{color:var(--warn)}summary[data-lv=bad],summary[data-lv=bad] em{color:var(--bad)}
 #gsum{margin-top:18px}#gsum h2{font-size:20px}#gsum ol{margin:8px 0 12px;padding-inline-start:24px}#gsum li{padding-block:6px}
+.aft{display:block;font-style:normal;font-weight:600;color:var(--ok)}
+@media(max-height:520px){#flight.fs{padding:0}#flight.fs #view{height:100dvh;min-height:0;border-radius:0}}
+.fpvv #msg{bottom:auto;top:74px}
+.cdg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;margin-top:18px;align-items:start}@media(max-width:900px){.cdg{grid-template-columns:minmax(0,1fr)}}
+.ed{display:flex;direction:ltr;height:min(68vh,560px);background:#10161a;border-radius:12px;overflow:hidden;font:15px/1.6 "IBM Plex Mono",ui-monospace,Consolas,monospace;color:#e6eded}.gut{flex:0 0 46px;padding:12px 0;text-align:right;color:#7f8d93;user-select:none}.gut span{display:block;padding-right:10px}.gut .e{background:#b3201a;color:#fff}
+.edb{position:relative;flex:1;overflow:hidden}.edb pre,.edb textarea{position:absolute;inset:0;margin:0;padding:12px 10px;font:inherit;white-space:pre;tab-size:2;text-align:left;letter-spacing:0}.edb pre{overflow:visible;pointer-events:none;unicode-bidi:plaintext}.edb textarea{width:100%;height:100%;border:0;background:none;color:transparent;caret-color:#fff;resize:none;overflow:auto;direction:ltr;outline-offset:-3px}.edb i{font-style:normal}.edb .c{color:#8fa3ab}.edb .k{color:#ff9a6b}.edb .n{color:#ffd166}.edb .f{color:#7fd3f5}
+.lg{direction:ltr;text-align:left;background:var(--soft);padding:12px;border-radius:8px;max-height:200px;overflow:auto;font:14px/1.5 ui-monospace,monospace}
+@media(pointer:coarse){.ed{font-size:16px}}

@@ -1,6 +1,6 @@
 /* التطبيق والإصدار: التثبيت، والتحديث، ورمز QR */
 window.AppInfo = (() => {
-const VERSION = '1.7.0', SITE = 'https://embedded-iot-lab.github.io/drone-lab/', LINK = SITE + 'index.html', NEWS = ['تلوين قيم التصميم: الأخضر مناسب، والأصفر بتحفظ، والأحمر خطأ، مع السبب والمدى المناسب', 'زر زيادة وزر إنقاص لكل رقم، ومنها رقم المحرك', 'عند رفض التسليح يظهر الحقل المسبب وزر التصحيح'];
+const VERSION = '2.0.0', SITE = 'https://embedded-iot-lab.github.io/drone-lab/', LINK = SITE + 'index.html', NEWS = ['منطقة طيران من بغداد القديمة بمخططها الحقيقي: القشلة وشارع المتنبي وجسر الشهداء والمستنصرية', 'الريح تؤثر فعلًا: ميل وتيار وحرارة وانجراف عند تجاوز قدرة الطائرة', 'محاكي المؤثرات: الريح والحرارة والتشويش على الاتصال وGPS والبوصلة والرؤية وتلف الشفرات، وكيف تتجاوزها', 'بناء طائرة FPV خطوة بخطوة، وتسعة دروس تدريب، وأربعة سباقات', 'محاكي كود متحكم الطيران: ثمانية دروس، ثم طيران بكودك'];
 const $ = s => document.querySelector(s), here = location.href.startsWith(SITE), ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let ask = null, apk = null, fresh = '';

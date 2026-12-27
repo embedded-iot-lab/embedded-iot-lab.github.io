@@ -9,6 +9,10 @@ An Arabic learning site for civil drones, with theory, a test bench for every pa
 | presets.js | التصاميم الجاهزة |
 | content.js و more.js | المحتوى النظري والتقنيات والشركات والأعطال |
 | draw.js و parts.js | الرسوم ومحاكيات الأجزاء |
+| world.js | نموذج بغداد القديمة. مخططات المباني والنهر مشتقة من © OpenStreetMap contributors برخصة ODbL 1.0 |
+| env.js | محاكي المؤثرات والتشويش |
+| rigid.js و race.js و fpv.js | فيزياء FPV والسباقات والتدريب والبناء |
+| cvm.js و fcsim.js و code.js | محاكي كود متحكم الطيران |
 | geo.js | GPS الحقيقي للجهاز وخريطة الملاحة |
 | app.js و flight.js | الصفحات والمحاكي الرئيسي |
 | sw.js | العمل دون اتصال، ويُغيَّر رقم إصداره مع كل تحديث |

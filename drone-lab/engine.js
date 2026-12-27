@@ -1,7 +1,9 @@
 /* محرك الحسابات: دوال خالصة بلا واجهة، تُستعمل في كل المحاكيات وفي التطبيق لاحقًا.
    الوحدات: متر، كغم، نيوتن، فولت، أمبير، ثانية. النموذج تقريبي مبني على معاملات نموذجية. */
 (function (root) {
-const G = 9.81, RHO = 1.225, IN = 0.0254, AMB = 35;
+const G = 9.81, IN = 0.0254;
+/* الجو: يتغيران مع حرارة الجو في التصميم. المعايرة عند 35 درجة */
+let RHO = 1.225, AMB = 35;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 
 /* n محركات الرفع أو الدفع العاملة معًا، all عددها الكلي */
@@ -58,7 +60,8 @@ function prop(d) {
   if (d.pd < 5) fm *= .8 + .04 * d.pd;
   const Cp = .7979 * Math.pow(Ct, 1.5) / clamp(fm, .3, .75);
   const k = RHO / (4 * Math.PI ** 2);
-  return { D, Ct, Cp, J0: pd * 1.2 + .1, kt: Ct * k * D ** 4, kq: Cp * k * D ** 5 / (2 * Math.PI), g: .16 * Math.pow(d.pd, 2) * (B / 2) ** .7 };
+  const dm = (d.dmg || 0) / 100;
+  return { D, Ct, Cp, J0: pd * 1.2 + .1, kt: Ct * k * D ** 4 * (1 - .7 * dm), kq: Cp * k * D ** 5 / (2 * Math.PI) * (1 + .5 * dm), g: .16 * Math.pow(d.pd, 2) * (B / 2) ** .7 };
 }
 /* نقطة العمل عند خانق u وجهد V */
 function atThrottle(m, p, u, V) {
@@ -81,7 +84,7 @@ function voc(chem, s) {
   return c[c.length - 1][1];
 }
 function battery(d) {
-  const Ah = d.mah / 1000, ch = CHEM[d.chem], Rc = .455 / (Ah * d.c), Wh = Ah * d.cells * ch.nom;
+  const Ah = d.mah / 1000, ch = CHEM[d.chem], Rc = .455 / (Ah * d.c) * (1 + Math.max(0, 25 - (d.atmp ?? 35)) * .025), Wh = Ah * d.cells * ch.nom;
   return { Ah, Wh, R: Rc * d.cells, Rc, maxA: Ah * d.c, g: Wh * ch.g(d.c) + 12, nom: ch.nom * d.cells };
 }
 function avionicsW(d) { return 2 + VTX[d.vtx].w + (d.gps === 'none' ? 0 : .3 + GMOD[d.gmod].w); }
@@ -91,22 +94,44 @@ function fullPower(d, m, p, b, n, soc) {
   return { ...o, V };
 }
 function gpsInfo(d) {
-  const sats = Math.round(GPSC[d.gps].v * (1 - (d.sky || 0) / 100));
+  const jm = (d.gpsi || 0) / 100 * (d.gmod === 'l1' ? 1 : .6), sats = Math.round(GPSC[d.gps].v * (1 - (d.sky || 0) / 100) * (1 - jm));
   const hdop = sats >= 4 ? 3.6 / Math.sqrt(sats - 3) : Infinity;
   const rtk = d.gmod === 'rtk', fixed = rtk && sats >= 10;
-  return { sats, hdop, sigma: fixed ? .015 * hdop + .005 : rtk ? hdop * .35 : hdop * GMOD[d.gmod].e, ok: sats >= 6, fix: sats < 4 ? 'بلا حل' : sats < 6 ? 'حل ضعيف' : fixed ? 'RTK Fixed' : rtk ? 'RTK Float' : 'حل ثلاثي الأبعاد 3D' };
+  return { sats, hdop, sigma: (fixed ? .015 * hdop + .005 : rtk ? hdop * .35 : hdop * GMOD[d.gmod].e) * (1 + 4 * jm), ok: sats >= 6, fix: sats < 4 ? 'بلا حل' : sats < 6 ? 'حل ضعيف' : fixed ? 'RTK Fixed' : rtk ? 'RTK Float' : 'حل ثلاثي الأبعاد 3D' };
 }
 function link(d, dist) {
   const t = RADIO[d.tx], fspl = 20 * Math.log10(Math.max(dist, 1) / 1000) + 20 * Math.log10(t.f) + 32.44;
-  const pt = 10 * Math.log10(d.txmw), rx = pt + 2 + 2 - fspl - ENV[d.env].a, margin = rx - RADIO[d.rx].s;
-  const zero = 1000 * Math.pow(10, (pt + 4 - ENV[d.env].a - RADIO[d.rx].s - 32.44 - 20 * Math.log10(t.f)) / 20);
-  return { pt, fspl, rx, margin, max: zero, safe: zero / 2, bound: d.tx === d.rx };
+  const pt = 10 * Math.log10(d.txmw), rx = pt + 2 + 2 - fspl - ENV[d.env].a, nz = Math.max(0, (d.rfi || 0) * (t.f > 2000 ? 1 : d.tx === 'gemx' ? .3 : .45) - (d.aDiv ? 6 : 0)), margin = rx - RADIO[d.rx].s - nz;
+  const zero = 1000 * Math.pow(10, (pt + 4 - ENV[d.env].a - RADIO[d.rx].s - nz - 32.44 - 20 * Math.log10(t.f)) / 20);
+  return { pt, fspl, rx, nz, margin, max: zero, safe: zero / 2, bound: d.tx === d.rx };
 }
 function arm(d, T) {
   const mt = MATS[d.mat], L = d.wb / 2, I = d.armW * d.armT ** 3 / 12, F = T;
   return { stress: 6 * F * L / (d.armW * d.armT ** 2), defl: F * L ** 3 / (3 * mt.E * 1000 * I), sf: mt.s / (6 * F * L / (d.armW * d.armT ** 2)) };
 }
+/* ===== أثر الريح في المراوح: الريح الجانبية تقلل القدرة المستحثة أولًا، ثم يغلب عليها سحب الشفرات ===== */
+function inWind(m, p, T, V, vr) {
+  const o0 = atThrust(m, p, T, V); if (T <= 0 || vr < .1) return { ...o0, mu: 0, kH: 0 };
+  const R = p.D / 2, vh = Math.sqrt(T / (2 * RHO * Math.PI * R * R)); let vi = vh; for (let i = 0; i < 12; i++) vi = .5 * vi + .5 * vh * vh / Math.hypot(vr, vi);
+  const mu = vr / Math.max(1, o0.w * R), fp = .62 * vi / vh + .38 * (1 + 4.65 * mu * mu) + .03 * vr / vh, ft = 1 + 1.2 * mu * mu + .12 * (1 - vi / vh);
+  const o = atThrust(m, { ...p, kt: p.kt * ft, kq: p.kq * fp * ft ** 1.5 }, T, V); return { ...o, mu, vi, vh, fp };
+}
+const TILT = Math.tan(35 * Math.PI / 180) * G;
+/* تسارع السحب الأفقي: سحب البدن مع سحب الشفرات الدوارة H-force */
+const dragA = (d, m, vr, wR) => .5 * RHO * (.012 * (d.wb / 220) ** 1.6 * 1.1 + .004) * vr * vr / m + G * 1.2 * vr / Math.max(20, wR);
+/* ثبات الطائرة في مكانها أمام ريح سرعتها v */
+function hold(d, c, v) {
+  const m = c.g / 1000, V1 = voc(d.chem, .55) * d.cells; let V = V1, wR = c.hov.w * c.p.D / 2, a = 0, T = 0, o, I = 0; const av = avionicsW(d);
+  for (let i = 0; i < 8; i++) { a = dragA(d, m, v, wR); T = m * Math.hypot(G, a) / c.n; o = inWind(c.m, c.p, T, V, v * Math.cos(Math.atan(a / G))); wR = o.w * c.p.D / 2; I = c.n * Math.min(o.u, 1.2) * o.I + av / V; V = Math.max(V1 * .4, V1 - I * c.b.R); }
+  /* المراوح المواجهة للريح تنتج دفعًا أكبر، فيخفف المتحكم سرعتها ويزيد الخلفية */
+  const dT = Math.min(.45, 1.1 * o.mu), hi = inWind(c.m, c.p, T * (1 + dT / 2), V, v), lo = inWind(c.m, c.p, T * (1 - dT / 2), V, v);
+  return { v, a, tilt: Math.atan(a / G) * 180 / Math.PI, T, op: o, hi, lo, I, V, mu: o.mu, mach: (wR + v) / 343, rev: o.mu * 100, Tm: AMB + hi.loss * 80 / c.m.Lmax, min: c.b.Ah * .8 * 60 / I, ok: a <= TILT && hi.u < .97 && c.canHover };
+}
+function windMax(d, c) { if (!c.canHover) return 0; let a = 0, b = 40; if (hold(d, c, b).ok) return b; for (let i = 0; i < 11; i++) { const m = (a + b) / 2; hold(d, c, m).ok ? a = m : b = m; } return a; }
+/* اهتزاز الهيكل من تلف الشفرات بوحدة g عند سرعة الدوران الحالية */
+const vibe = (d, rpm) => (d.dmg || 0) * .09 * (rpm / 10000) ** 2 * (d.pd / 5) ** 1.5 * (d.aRpm ? .25 : 1);
 function calc(d) {
+  AMB = d.atmp ?? 35; RHO = 1.225 * 308.15 / (273.15 + AMB);
   const n = TYPES[d.type].n, m = motor(d), p = prop(d), b = battery(d), mt = MATS[d.mat];
   const isW = d.type === 'wing' || d.type === 'vtol', all = TYPES[d.type].all, S0 = d.span * d.chord / 1e6;
   const w = { frame: isW ? 2100 * Math.pow(S0, 1.05) * (d.type === 'vtol' ? 1.35 : 1) : 110 * Math.pow(d.wb / 220, 1.35) * Math.pow(n / 4, .7) * mt.m, motors: m.g * all, props: p.g * all,
@@ -129,6 +154,7 @@ function calc(d) {
     if (d.type === 'wing') { c.hov = o; c.Ih = I; c.canHover = c.cr.ok; c.gW = 0; }
     c.gap = d.type === 'wing' ? 999 : c.gap; if (d.type === 'wing') c.maxProp = d.span / 25.4 * .3;
   }
+  let vm; Object.defineProperty(c, 'vmax', { get: () => vm ??= d.type === 'wing' ? 0 : windMax(d, c) }); c.vib = vibe(d, c.hov.rpm);
   c.need = d.type === 'wing' ? c.wing.drag(c.wing.vc, W) / G * 1000 : c.g / n;
   c.checks = checks(d, c);
   return c;
@@ -168,7 +194,11 @@ function checks(d, c) {
   const wr = wire(d, c);
   add('wire', 'wiring', wr.T > 180 || c.Ih > CONN[d.conn].a ? 'bad' : wr.T > 110 || c.Itot > CONN[d.conn].a * 2 ? 'warn' : 'ok', `سلك ${d.awg} AWG مع موصل ${CONN[d.conn].l}`, `حرارة السلك المتوقعة ${f0(wr.T)}°C وهبوط الجهد عند الذروة ${f2(wr.dV)} V.${c.Itot > CONN[d.conn].a * 2 ? ` ذروة التيار ${f0(c.Itot)} A أعلى من ضعف تيار الموصل المستمر، فلا تُطل الخانق الكامل أو اختر موصلًا أكبر.` : ''}`);
   add('usb', 'fc', d.usbOn ? 'bad' : 'ok', d.usbOn ? 'كابل USB ما زال موصولًا' : 'كابل USB مفصول', d.usbOn ? 'المتحكم يمنع تسليح المحركات أثناء الاتصال بالحاسوب. افصل الكابل قبل الطيران.' : 'جاهز للتسليح.');
-  const top = Math.max(...BLD.map(b => b.h)); if (d.type !== 'wing' && d.rth < top + 3) add('rth', 'gps', 'warn', `ارتفاع العودة ${f0(d.rth)} m وأعلى مبنى ${f0(top)} m`, 'قد تصطدم الطائرة بالمبنى أثناء العودة الآلية. ارفعه فوق أعلى عائق بثلاثة أمتار على الأقل.');
+  if (d.type !== 'wing') { const pk = d.wind * (1 + (d.gust || 0) / 50); if (pk > 3 && c.canHover && !hold(d, c, pk / .7).ok) add('gale', 'frame', pk > c.vmax ? 'bad' : 'warn', `هبّات الريح ${f0(pk)} m/s وأقصى ريح تثبت أمامها ${f0(c.vmax)} m/s`, 'فوق هذا الحد تنجرف الطائرة مع الريح مهما كان المتحكم جيدًا. أجّل الطيران، أو زد الدفع وقلّل مساحة الهيكل.'); }
+  if (c.link.bound && c.link.safe < 400) add('rf', 'radio', c.link.safe < 150 ? 'bad' : 'warn', `المدى الآمن للإشارة ${f0(c.link.safe)} m`, 'ضوضاء الموجات أو العوائق تقصّر المدى. انتقل إلى 900 MHz، أو استعمل هوائيين متنوعين، أو ابتعد عن مصادر البث.');
+  if (c.vib > .3) add('vib', 'prop', c.vib > 1.2 ? 'bad' : 'warn', `اهتزاز الهيكل ${f1(c.vib)} g`, 'شفرة متشققة أو غير موزونة. استبدلها، فالاهتزاز يربك الجايروسكوب ويسخّن المحرك.');
+  if ((d.mag || 0) * (d.aMast ? .25 : 1) > 20) add('mag', 'gps', (d.mag || 0) * (d.aMast ? .25 : 1) > 50 ? 'bad' : 'warn', `خطأ البوصلة ${f0((d.mag || 0) * (d.aMast ? .25 : 1))}°`, 'تدور الطائرة حول النقطة بدل الثبات عليها. ارفع البوصلة على سارية وابتعد عن الحديد وخطوط الكهرباء.');
+  const top = root.World ? root.World.top : 32; if (d.type !== 'wing' && d.rth < top + 3) add('rth', 'gps', 'warn', `ارتفاع العودة ${f0(d.rth)} m وأعلى عائق ${f0(top)} m`, 'قد تصطدم الطائرة بمئذنة أو برج أثناء العودة الآلية. ارفعه فوق أعلى عائق بثلاثة أمتار على الأقل.');
   return r;
 }
 function wire(d, c) {
@@ -195,8 +225,7 @@ function pid(P, I, D) {
 }
 
 /* ===== محاكاة الطيران ===== */
-const BLD = [{ x: 0, z: 75, w: 16, d: 14, h: 32 }, { x: -42, z: 60, w: 20, d: 16, h: 14 }, { x: 46, z: 20, w: 14, d: 22, h: 9 }, { x: -48, z: 8, w: 16, d: 14, h: 7 }, { x: 60, z: 110, w: 18, d: 18, h: 18 }];
-const WPS = [[0, 22, 25], [32, 22, 45], [34, 24, 108], [2, 24, 118]];
+const WPS = [[20, 28, -20], [40, 26, 46], [-62, 26, 120], [-90, 24, 175], [22, 28, 262]];
 function newFlight() {
   return { mode: 'off', t: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, ax: 0, az: 0, soc: 1, V: 0, I: 0, mah: 0, u: 0, rpm: 0, Tm: AMB, Te: AMB, wp: 0, ph: '', cut: 0, lost: 0, fail: 0, gt: 0, fix: 0, gcut: 0, sat: 0, log: [], maxAlt: 0, maxD: 0, maxV: 0, lowV: 0, stuck: 0, fs: '' };
 }
@@ -230,7 +259,7 @@ function command(s, d, c, cmd) {
     return;
   }
   if (!air || s.mode === 'crash' || s.mode === 'off') return;
-  if (cmd === 'hover') { s.mode = 'hover'; s.crs = s.yaw; s.hold = s.y; if (s.fw) { s.fw = 0; s.ax = s.az = 0; } say(s, 'ok', d.type === 'wing' ? 'طيران مستوٍ وتحكم يدوي' : 'تحويق وتحكم يدوي'); }
+  if (cmd === 'hover') { s.mode = 'hover'; s.hp = null; s.crs = s.yaw; s.hold = s.y; if (s.fw) { s.fw = 0; s.ax = s.az = 0; } say(s, 'ok', d.type === 'wing' ? 'طيران مستوٍ وتحكم يدوي' : 'تحويق وتحكم يدوي'); }
   if (cmd === 'land') { s.mode = 'land'; s.ph = ''; s.crs = s.yaw; say(s, 'ok', d.type === 'wing' ? (nav ? 'توجّه إلى خط المدرج للهبوط' : 'هبوط انزلاقي إلى الأمام') : 'هبوط في المكان الحالي'); }
   if (cmd === 'rth') {
     if (!nav) return say(s, 'bad', 'العودة إلى نقطة الإقلاع غير متاحة: تحتاج GPS ومتحكم ملاحة');
@@ -274,10 +303,17 @@ function wingGeo(d, W) {
   return { b, ch, S, AR, cd0, k, vs, drag, vc: Math.max(1.35 * vs, Math.sqrt(2 * W / (RHO * S) * Math.sqrt(k / cd0))) };
 }
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
-const hitB = (s, d) => { for (const b of BLD) if (s.y < b.h && Math.abs(s.x - b.x) < b.w / 2 + .5 && Math.abs(s.z - b.z) < b.d / 2 + .5) { crash(s, s.mode === 'rth' ? `اصطدمت بمبنى ارتفاعه ${b.h} m لأن ارتفاع العودة ${f0(d.rth)} m` : 'اصطدمت بمبنى'); return 1; } return 0; };
+const hitB = (s, d) => { const h = root.World ? root.World.hit(s.x, s.y, s.z, Math.min(.6, d.wb / 2000)) : ''; if (!h) return 0; crash(s, s.mode === 'rth' ? `اصطدمت أثناء العودة الآلية: ${h}، وارتفاع العودة ${f0(d.rth)} m` : `اصطدمت: ${h}`); return 1; };
+/* ريح متغيرة: تزداد مع الارتفاع، وتقل بين المباني مع اضطراب أشد، وفوقها هبّات عشوائية متصلة */
+function gustAt(s, d, dt) {
+  s.rs ??= 12345; const rn = () => ((s.rs = s.rs * 16807 % 2147483647) / 2147483647 - .5) * 3.46, sh = root.World && root.World.sheltered(s.x, s.y, s.z), pf = (clamp(s.y, 1, 120) / 10) ** .18 * (sh ? .5 : 1), v = d.wind * pf, sg = d.wind * (d.gust ?? 25) / 100 * (sh ? .9 : 1), k = Math.exp(-dt / 1.6), q = Math.sqrt(1 - k * k);
+  s.g1 = (s.g1 || 0) * k + rn() * sg * q; s.g2 = (s.g2 || 0) * k + rn() * sg * .8 * q; s.g3 = (s.g3 || 0) * k + rn() * sg * .35 * q;
+  const a = (-48 - (d.wdir ?? 315)) * Math.PI / 180, S = Math.sin(a), C = Math.cos(a), u = v + s.g1; return [u * S + s.g2 * C, s.y > .3 ? s.g3 : 0, u * C - s.g2 * S];
+}
 const WPW = [[70, -140], [135, 30], [90, 185], [0, 215]];
 function stepWing(s, d, c, dt, inp, nav, wx, wz) {
   const m = c.g / 1000, W = c.W, g = c.wing, V0 = voc(d.chem, s.soc) * d.cells, Vb = s.V || V0, vt = d.type === 'vtol', dist = Math.hypot(s.x, s.z);
+  if (Math.hypot(s.x, s.z) > 760) return crash(s, 'خرجت من منطقة الطيران');
   if (s.mode === 'armed') { elec(s, d, c, dt, atThrottle(c.m, c.p, .06, V0), .1, 1); return; }
   s.gam ??= 0; s.bank ??= 0; s.va ??= 0;
   let vT = g.vc, alt = 45, course = s.crs ?? s.yaw, sink = null, i = s.margin < 0 ? { x: 0, y: 0, yaw: 0, up: 0 } : inp;
@@ -294,7 +330,7 @@ function stepWing(s, d, c, dt, inp, nav, wx, wz) {
     if (vt) { s.fw = 0; s.ax = s.az = 0; return; }
     if (!nav || s.fail) { s.crs ??= s.yaw; course = s.crs; vT = g.vs * 1.3; sink = s.y > 2.5 ? -.09 : -.02; }
     else if (s.ph !== 'fin') { if (s.ph !== 'ip') s.ph = 'ip'; const e = to(70, -330); alt = 25; vT = g.vs * 1.4; if (e < 30) { s.ph = 'fin'; say(s, 'ok', 'على خط المدرج، هبوط تدريجي'); } }
-    else { course = Math.atan2(-s.x, 40); alt = Math.max(0, (-105 - s.z) * .085); vT = g.vs * 1.3; if (s.y < 2 && s.z > -150) sink = -.03; }
+    else { course = Math.atan2(-s.x, 40); alt = Math.max(0, (-78 - s.z) * .12); vT = g.vs * 1.3; if (s.y < 2 && s.z > -130) sink = -.03; }
   }
   /* تعويض انحراف الريح الجانبية */
   const cw = wx * Math.cos(course) - wz * Math.sin(course), yd = nav && !roll ? course - Math.asin(clamp(cw / Math.max(s.va, 6), -.7, .7)) : course;
@@ -304,7 +340,8 @@ function stepWing(s, d, c, dt, inp, nav, wx, wz) {
   /* الخانق */
   const cap = s.fail ? { T: 0, I: 0, Ib: 0, u: 0, rpm: 0, loss: 0 } : windThrottle(c.m, c.p, 1, Vb, va);
   if (roll) {
-    if (s.mode !== 'takeoff') { s.va -= 3.2 * dt; if (s.va <= .3) { s.va = 0; s.vx = s.vz = s.vy = 0; s.mode = 'off'; s.done = 1; s.home = 0; s.ph = ''; s.fs = ''; s.bank = s.gam = 0; s.rpm = 0; say(s, 'ok', `هبوط سليم ${Math.abs(s.x) < 6 && s.z < 12 && s.z > -145 ? 'على المدرج' : 'خارج المدرج'} وتوقف على بعد ${f1(dist)} m من نقطة الإقلاع، المستهلك ${f0(s.mah)} mAh`); return; } if (elec(s, d, c, dt, atThrottle(c.m, c.p, 0, Vb), 0, 1)) return; }
+    if (root.World && root.World.water(s.x, s.z)) return crash(s, 'سقطت في نهر دجلة');
+    if (s.mode !== 'takeoff') { s.va -= 3.2 * dt; if (s.va <= .3) { s.va = 0; s.vx = s.vz = s.vy = 0; s.mode = 'off'; s.done = 1; s.home = 0; s.ph = ''; s.fs = ''; s.bank = s.gam = 0; s.rpm = 0; say(s, 'ok', `هبوط سليم ${Math.abs(s.x) < 6 && s.z < 18 && s.z > -145 ? 'على المدرج' : 'خارج المدرج'} وتوقف على بعد ${f1(dist)} m من نقطة الإقلاع، المستهلك ${f0(s.mah)} mAh`); return; } if (elec(s, d, c, dt, atThrottle(c.m, c.p, 0, Vb), 0, 1)) return; }
     else { s.va += ((cap.T - q * g.cd0) / m - .04 * G) * dt; s.va = Math.max(0, s.va); s.stuck += dt; if (elec(s, d, c, dt, cap, cap.Ib)) return; if (-s.z > 130 || s.stuck > 25) { s.mode = 'off'; s.va = 0; s.vx = s.vz = 0; s.done = 1; say(s, 'bad', `لم تقلع: لم تبلغ سرعة الإقلاع ${f1(g.vs * 1.2)} m/s قبل نهاية المدرج`); return; } if (s.va > g.vs * 1.2) { s.y = .05; s.gam = .06; say(s, 'ok', `ارتفعت عن المدرج عند سرعة ${f1(s.va)} m/s`); } }
     s.yaw += clamp(wrap((s.mode === 'takeoff' ? Math.PI : 0) - s.yaw), -.5, .5) * dt; s.x += Math.sin(s.yaw) * s.va * dt; s.z += Math.cos(s.yaw) * s.va * dt; s.vx = Math.sin(s.yaw) * s.va; s.vz = Math.cos(s.yaw) * s.va; s.maxV = Math.max(s.maxV, s.va); return;
   }
@@ -333,7 +370,10 @@ function step(s, d, c, dt, inp) {
   if (s.mode === 'off') { s.V = voc(d.chem, s.soc) * d.cells; s.I = 0; s.u = 0; s.rpm = 0; s.Tm += (AMB - s.Tm) * dt / 60; s.Te += (AMB - s.Te) * dt / 30; return; }
   s.t += dt;
   const nav = navOk(s, d, c), m = c.g / 1000, dist = Math.hypot(s.x, s.z);
-  const gust = 1 + .35 * Math.sin(s.t * .9) + .2 * Math.sin(s.t * 2.3), wx = d.wind * gust * .8, wz = d.wind * gust * .35;
+  const [wx, wy, wz] = gustAt(s, d, dt); s.wx = wx; s.wz = wz; s.wy = wy;
+  /* خطأ موقع متجول من مستقبل GPS */
+  const eg = nav ? Math.min(12, c.gps.sigma * .6) : 0, px = s.x + eg * Math.sin(s.t * .31 + 1), pz = s.z + eg * Math.sin(s.t * .23 + 4), me = (d.mag || 0) * (d.aMast ? .25 : 1) * Math.PI / 180;
+  if (me > .85 && nav && s.y > 2 && !s.mw) { s.mw = 1; say(s, 'warn', `خطأ البوصلة ${f0(me * 57.3)}°: الطائرة تدور حول هدفها`); }
   s.margin = s.cut ? -20 : link(d, Math.hypot(dist, s.y) || 1).margin;
   if (!nav && (s.mode === 'mission' || s.mode === 'rth') && s.gcut) { say(s, 'warn', d.type === 'wing' || s.fw ? 'توقفت الملاحة الآلية: طيران مستوٍ بالاتجاه الحالي' : 'توقفت الملاحة الآلية: تثبيت الارتفاع فقط، والطائرة تنجرف مع الريح'); s.mode = 'hover'; s.crs = s.yaw; s.hold = s.y; if (s.fw) { s.fw = 0; s.ax = s.az = 0; } }
   /* فقد الإشارة */
@@ -348,52 +388,62 @@ function step(s, d, c, dt, inp) {
   if (d.type === 'vtol' && s.mode === 'mission' || d.type === 'vtol' && s.mode === 'rth' && s.ph === 'back' && dist > 90 && s.y > 15) { s.fw = 1; s.tr = 0; s.va = Math.max(1, s.vx * Math.sin(s.yaw) + s.vz * Math.cos(s.yaw)); s.gam = s.bank = 0; s.crs = s.yaw; say(s, 'ok', 'بدأ الانتقال إلى الطيران بالجناح'); return; }
   const HT = d.type === 'vtol' && s.next === 'mission' ? 40 : 10;
   /* السرعة المطلوبة حسب الوضع */
-  let tx = 0, tz = 0, ty = 0; const go = (x, z, v) => { const ex = x - s.x, ez = z - s.z, e = Math.hypot(ex, ez), k = Math.min(v, e * .8) / Math.max(e, .01); tx = ex * k; tz = ez * k; if (e > 3) s.yaw += clamp(wrap(Math.atan2(ex, ez) - s.yaw), -1.8 * dt, 1.8 * dt); return e; };
+  let tx = 0, tz = 0, ty = 0; const go = (x, z, v) => { const ex = x - px, ez = z - pz, e = Math.hypot(ex, ez), k = Math.min(v, e * .8) / Math.max(e, .01); tx = ex * k; tz = ez * k; if (e > 3) s.yaw += clamp(wrap(Math.atan2(ex, ez) - s.yaw), -1.8 * dt, 1.8 * dt); return e; };
   let idle = false;
   switch (s.mode) {
     case 'armed': idle = true; break;
     case 'takeoff': ty = clamp((HT - s.y) * 1.2, .3, HT > 10 ? 4 : 3); if (s.y < .1) s.stuck += dt;
       if (s.stuck > 5) { s.mode = 'off'; say(s, 'bad', `لم تقلع: الدفع الكلي ${f0(c.full.T * c.n / G * 1000)} g أقل من المطلوب لوزن ${f0(c.g)} g`); return; }
       if (s.y > HT - .4) { s.mode = s.next; say(s, 'ok', s.next === 'mission' ? 'بدأت المهمة الآلية' : 'وصلت 10 m، تحويق'); } break;
-    case 'hover': { const i = s.margin < 0 ? { yaw: 0, up: 0, x: 0, y: 0 } : inp; s.yaw -= i.yaw * 1.8 * dt; const S = Math.sin(s.yaw), C = Math.cos(s.yaw); tx = (S * i.y - C * i.x) * 12; tz = (C * i.y + S * i.x) * 12; ty = i.up * 4; if (s.y < .05 && i.up <= 0 && s.vy <= 0) idle = true; break; }
+    case 'hover': { const i = s.margin < 0 ? { yaw: 0, up: 0, x: 0, y: 0 } : inp; s.yaw -= i.yaw * 1.8 * dt; const S = Math.sin(s.yaw), C = Math.cos(s.yaw); tx = (S * i.y - C * i.x) * 12; tz = (C * i.y + S * i.x) * 12; ty = i.up * 4; if (!nav || i.x || i.y) s.hp = null; else { s.hp ??= [s.x, s.z]; const hx = s.hp[0] - px, hz = s.hp[1] - pz, e = Math.hypot(hx, hz), k = Math.min(1, 8 / Math.max(e * .9, .01)) * .9; tx = hx * k; tz = hz * k; } if (s.y < .05 && i.up <= 0 && s.vy <= 0) idle = true; break; }
     case 'mission': { const w = WPS[s.wp], e = go(w[0], w[2], 10); ty = clamp((w[1] - s.y), -2, 3); if (e < 2.5 && Math.abs(w[1] - s.y) < 2) { s.wp++; say(s, 'ok', `نقطة المسار ${s.wp} من ${WPS.length}`); if (s.wp >= WPS.length) command(s, d, c, 'rth'); } break; }
     case 'rth': if (s.ph === 'climb') { ty = clamp((d.rth - s.y) * 1.2 + .3, 0, 3.5); if (s.y >= d.rth - .5 || dist < 5 || s.y > d.rth) { s.ph = 'back'; s.ra = s.y; say(s, 'ok', 'بلغت ارتفاع العودة، تتجه إلى نقطة الإقلاع'); } }
       else { const e = go(s.hx || 0, s.hz || 0, 11); ty = clamp(s.ra - s.y, -2, 2); if (e < 1) { s.mode = 'land'; s.home = 1; say(s, 'ok', 'فوق نقطة الإقلاع، بدء الهبوط'); } } break;
     case 'land': if (s.home && nav) go(s.hx || 0, s.hz || 0, 3); ty = s.y > 6 ? -2.5 : s.y > 2 ? -1.2 : -.5; break;
   }
+  /* خطأ البوصلة يدير أمر الحركة بزاوية الخطأ */
+  if (me && nav && s.mode !== 'takeoff') { const S = Math.sin(me), C = Math.cos(me), a = tx, b = tz; tx = a * C + b * S; tz = b * C - a * S; }
+  /* حساس التدفق البصري يثبّت الطائرة قرب الأرض دون GPS */
+  const flow = !nav && d.aFlow && s.y < 12 && (d.vis ?? 5000) > 100 && !(root.World && root.World.water(s.x, s.z)), pos = nav || flow; s.flow = flow;
   /* القوى */
-  const A = .012 * (d.wb / 220) ** 1.6 * 1.1 + .004, rx = s.vx - wx, rz = s.vz - wz, vr = Math.hypot(rx, rz), kd = .5 * RHO * A * vr, fx = -kd * rx, fz = -kd * rz;
+  const rx = s.vx - wx, rz = s.vz - wz, vr = Math.hypot(rx, rz), kd = dragA(d, m, vr, (s.rpm || c.hov.rpm) / 9.55 * c.p.D / 2) * m / Math.max(vr, .01), fx = -kd * rx, fz = -kd * rz;
   const n = c.n, V0 = voc(d.chem, s.soc) * d.cells;
   let T = 0, axd = 0, azd = 0, ay = 0, op;
   if (idle) op = atThrottle(c.m, c.p, .06, V0);
   else {
     const ground = s.y < .02;
-    axd = 1.6 * (tx - s.vx) - (nav ? fx / m : 0); azd = 1.6 * (tz - s.vz) - (nav ? fz / m : 0);
-    if (!nav && s.mode === 'land' || !nav && !inp.x && !inp.y) { axd = 0; azd = 0; }
+    axd = 1.6 * (tx - s.vx) - (pos ? fx / m : 0); azd = 1.6 * (tz - s.vz) - (pos ? fz / m : 0);
+    if (!pos && s.mode === 'land' || !pos && !inp.x && !inp.y) { axd = 0; azd = 0; }
     if (ground) { axd = 0; azd = 0; }
-    const h = Math.hypot(axd, azd), lim = 5.6; if (h > lim) { axd *= lim / h; azd *= lim / h; }
+    const h = Math.hypot(axd, azd), lim = TILT; if (h > lim) { axd *= lim / h; azd *= lim / h; }
+    if (pos && dragA(d, m, Math.hypot(wx, wz), (s.rpm || c.hov.rpm) / 9.55 * c.p.D / 2) > lim && s.y > 2) { s.blow = (s.blow || 0) + dt; if (s.blow > 1.5 && !s.bw) { s.bw = 1; say(s, 'bad', `الريح أقوى من قدرة الطائرة: الميل بلغ حده 35° وهي تنجرف`); } } else { s.blow = Math.max(0, (s.blow || 0) - dt); if (s.bw && !s.blow) { s.bw = 0; say(s, 'ok', 'هدأت الهبّة واستعادت الطائرة ثباتها'); } }
     s.ax += (axd - s.ax) * Math.min(1, dt * 7); s.az += (azd - s.az) * Math.min(1, dt * 7);
     ay = clamp(3 * (ty - s.vy), -5, 6) + G;
     const Tav = atThrottle(c.m, c.p, 1, s.V || V0).T * (s.fail ? n - 2 : n);
     if (ay * m > Tav) ay = Tav / m;
     const hm = Math.sqrt(Math.max(0, (Tav / m) ** 2 - ay * ay)), hn = Math.hypot(s.ax, s.az), k = hn > hm ? hm / hn : 1;
     s.ax *= k; s.az *= k; T = m * Math.hypot(s.ax, ay, s.az);
-    op = atThrust(c.m, c.p, T / (s.fail ? n - 1 : n), s.V || V0); op.u = Math.min(op.u, 1);
+    op = inWind(c.m, c.p, T / (s.fail ? n - 1 : n), s.V || V0, vr); op.u = Math.min(op.u, 1); op.loss *= 1 + .15 * Math.min(4, vibe(d, op.rpm)); s.tilt = Math.atan(Math.hypot(s.ax, s.az) / ay) * 57.3; s.vibr = vibe(d, op.rpm);
+    if (s.vibr > 2.2 && s.y > 1) { s.vt = (s.vt || 0) + dt; if (s.vt > 2.5) return crash(s, 'الاهتزاز من الشفرة التالفة أربك الجايروسكوب وفقد المتحكم التوازن'); }
     op.Ib = op.u * op.I;
   }
   if (elec(s, d, c, dt, op, n * op.Ib, idle)) return;
   if (idle) { s.vx = s.vz = s.vy = 0; s.ax = s.az = 0; s.y = 0; return; }
   /* الحركة */
-  s.vx += (s.ax + fx / m) * dt; s.vz += (s.az + fz / m) * dt; s.vy += (ay - G) * dt;
+  s.vx += (s.ax + fx / m) * dt; s.vz += (s.az + fz / m) * dt; s.vy += (ay - G + (s.y > .3 ? .35 * wy : 0)) * dt;
   if (s.y < .02 && s.vy <= 0) { s.vx = s.vz = 0; }
   s.x += s.vx * dt; s.z += s.vz * dt; s.y += s.vy * dt;
   s.maxAlt = Math.max(s.maxAlt, s.y); s.maxD = Math.max(s.maxD, dist); s.maxV = Math.max(s.maxV, Math.hypot(s.vx, s.vz));
   if (hitB(s, d)) return;
+  if (dist > (d.vis ?? 5000) && !s.vw && s.y > 1) { s.vw = 1; say(s, 'warn', `الطائرة أبعد من مدى الرؤية ${f0(d.vis)} m، ولم يعد الطيار يراها`); }
+  if (dist > 700) return crash(s, s.bw ? 'حملتها الريح خارج منطقة الطيران' : 'خرجت من منطقة الطيران');
   if (s.y <= 0) {
-    const v = s.vy; s.y = 0; s.vy = 0;
+    const v = s.vy, hv = Math.hypot(s.vx, s.vz); s.y = 0; s.vy = 0;
+    if (root.World && root.World.water(s.x, s.z)) return crash(s, 'سقطت في نهر دجلة');
+    if (hv > 4.5) return crash(s, `انقلبت لأنها لامست الأرض وهي تنزلق مع الريح بسرعة ${f1(hv)} m/s`);
     if (v < -3) return crash(s, 'ارتطام قوي بالأرض');
     if (s.mode === 'land') { s.mode = 'off'; s.vx = s.vz = 0; s.ax = s.az = 0; s.home = 0; s.fs = ''; s.done = 1; say(s, 'ok', `هبوط سليم على بعد ${f2(Math.hypot(s.x, s.z))} m من نقطة الإقلاع، المستهلك ${f0(s.mah)} mAh`); }
   }
 }
-root.Engine = { WPW, GMOD, navOk, wingGeo, windThrottle, windThrust, G, AMB, TYPES, MATS, CHEM, RADIO, ENV, FC, VTX, GPSC, ESCP, AWG, CONN, BLD, WPS, clamp, parseMotor, motor, prop, battery, atThrottle, atThrust, voc, calc, wire, pid, link, gpsInfo, newFlight, command, step, f0, f1, f2 };
+root.Engine = { WPW, GMOD, navOk, wingGeo, windThrottle, windThrust, G, TYPES, MATS, CHEM, RADIO, ENV, FC, VTX, GPSC, ESCP, AWG, CONN, WPS, hold, windMax, vibe, inWind, dragA, gustAt, TILT, get RHO() { return RHO; }, get AMB() { return AMB; }, clamp, parseMotor, motor, prop, battery, atThrottle, atThrust, voc, calc, wire, pid, link, gpsInfo, newFlight, command, step, f0, f1, f2 };
 })(typeof window !== 'undefined' ? window : globalThis);

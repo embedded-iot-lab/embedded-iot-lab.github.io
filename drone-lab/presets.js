@@ -1,6 +1,6 @@
 /* تصاميم جاهزة وقيم البداية */
 (function (root) {
-const base = { type: 'quad', span: 1400, chord: 200, wb: 225, mat: 'carbon', armW: 14, armT: 5, mcode: '2207', kv: 1750, pd: 5.1, pp: 4.3, pb: 3, cells: 6, mah: 1300, c: 100, chem: 'lipo', escA: 55, escP: 'ds600', fc: 'bf', usb: 'c', cable: 'data', usbOn: 0, gps: 'four', gmod: 'l1', gpsReq: 1, sky: 10, tx: 'elrs24', rx: 'elrs24', txmw: 100, env: 'open', dist: 500, vtx: 'analog', vfly: 15, payload: 0, awg: '12', wlen: 12, conn: 'xt60', P: 45, I: 80, D: 30, thr: 50, rth: 40, wind: 3 };
+const base = { type: 'quad', span: 1400, chord: 200, wb: 225, mat: 'carbon', armW: 14, armT: 5, mcode: '2207', kv: 1750, pd: 5.1, pp: 4.3, pb: 3, cells: 6, mah: 1300, c: 100, chem: 'lipo', escA: 55, escP: 'ds600', fc: 'bf', usb: 'c', cable: 'data', usbOn: 0, gps: 'four', gmod: 'l1', gpsReq: 1, sky: 10, tx: 'elrs24', rx: 'elrs24', txmw: 100, env: 'open', dist: 500, vtx: 'analog', vfly: 15, payload: 0, awg: '12', wlen: 12, conn: 'xt60', P: 45, I: 80, D: 30, thr: 50, rth: 40, wind: 3, gust: 25, wdir: 315, atmp: 35, rfi: 0, gpsi: 0, mag: 0, vis: 5000, dmg: 0, aFlow: 0, aMast: 0, aDiv: 0, aRpm: 0 };
 const P = {
   free: { l: 'رباعية 5 بوصة للطيران الحر', d: {} },
   photo: { l: 'رباعية 450 mm للتدريب والتصوير', d: { wb: 450, mat: 'nylon', armW: 24, armT: 12, mcode: '2212', kv: 920, pd: 10, pp: 4.5, pb: 2, cells: 4, mah: 5000, c: 30, escA: 30, escP: 'os125', fc: 'ap', payload: 150, awg: '14', gps: 'four' } },
