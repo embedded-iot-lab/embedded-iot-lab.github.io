@@ -67,7 +67,7 @@ const MENU = [
   { l: 'أنواع الطائرات', s: [['types-compare', 'مقارنة الأنواع'], ...Object.entries(C.types).map(([k, t]) => ['types-' + k, t.n])] },
   { l: 'الأجزاء والمكونات', s: partIds.map(k => ['part-' + k, C.parts[k].n]) },
   { l: 'بناء الطائرة', s: [['build-steps', 'خطوات البناء حسب النوع'], ['build-wiring', 'مخطط التوصيل الكهربائي'], ['build-preflight', 'قائمة فحص ما قبل الطيران']] },
-  { l: 'المحاكيات', s: [['sim-main', 'محاكي الطيران الرئيسي'], ['sim-parts', 'محاكيات الأجزاء'], ['sim-survey', 'محاكي تخطيط المسح والفحص']] },
+  { l: 'المحاكيات', s: [['sim-main', 'محاكي الطيران الرئيسي'], ['sim-parts', 'محاكيات الأجزاء'], ['sim-survey', 'محاكي تخطيط المسح والفحص'], ['sim-thermal', 'محاكي تشخيص الأعطال الحراري']] },
   { l: 'الدليل', s: [['guide-uses', 'التطبيقات الهندسية'], ['guide-tech', 'أحدث التقنيات'], ['guide-firms', 'الشركات المصنّعة'], ['guide-motors', 'دليل اختيار المحركات'], ['guide-faults', 'تشخيص الأعطال'], ['guide-terms', 'المصطلحات الهندسية'], ['guide-safety', 'السلامة والقوانين'], ['guide-about', 'طريقة الحساب وحدودها'], ['guide-app', 'التطبيق والإصدار']] }];
 
 const P = {
@@ -88,6 +88,7 @@ const P = {
   'guide-faults': () => band('<h1>تشخيص الأعطال</h1><p style="margin-top:12px">ابدأ بالعَرَض، ثم صفِّ حسب الجزء أو الخطورة. انزع المراوح قبل أي فحص والبطارية موصولة.</p>', 'sky') + band(table([{ l: 'الجزء' }, { l: 'العَرَض', nf: 1 }, { l: 'السبب المرجح', nf: 1 }, { l: 'الفحص أو الحل', nf: 1 }, { l: 'الخطورة' }], M.faults.map(f => [C.parts[f[0]].n, ...f.slice(1)]))),
   'guide-app': () => AppInfo.html(),
   'sim-survey': () => Survey.html(),
+  'sim-thermal': () => Thermal.html(),
   'guide-uses': () => Survey.uses(),
   'guide-terms': () => band('<h1>المصطلحات الهندسية</h1>', 'sky') + band(table([{ l: 'المصطلح', nf: 1 }, { l: 'بالعربية', nf: 1 }, { l: 'المعنى', nf: 1 }, { l: 'المجال' }], C.gloss)),
   'guide-safety': () => band('<h1>السلامة والقوانين</h1><p style="margin-top:12px">اقرأها قبل شراء القطع.</p>', 'sky') + band(`<h2>${M.law.t}</h2>${M.law.p.map(p => `<p style="margin-top:10px">${p}</p>`).join('')}<p class="cap">المصادر، بتاريخ ${M.DATE}: ${M.law.u.map(u => `<a href="${u[1]}" target="_blank" rel="noopener">${u[0]}</a>`).join('، ')}. هذه معلومات عامة وليست استشارة قانونية.</p>`, 'soft') + band(`<div class="theory" style="margin:0">${C.safety.map(s => `<div><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('')}</div>`),
@@ -118,6 +119,7 @@ function show(keep) {
   if (page.startsWith('part-')) { const k = page.slice(5), run = () => { $('#out').innerHTML = Sims.S[k](D, E.calc(D)); }; listeners.push(run); run(); if (k === 'gps') Geo.bind(); }
   if (page === 'guide-app') AppInfo.bind();
   if (page === 'sim-survey') Survey.start();
+  if (page === 'sim-thermal') Thermal.start();
   if (page === 'build-steps') { listeners.push(buildSteps); buildSteps(); }
   if (page === 'build-wiring') { const r = () => { $('#wd').innerHTML = Draw.wiring(D, E.TYPES[D.type].n, E); }; listeners.push(r); r(); }
   if (page === 'build-preflight') $('#clr').onclick = () => { for (const k in done) if (k.startsWith('pre-')) delete done[k]; store.set('done', done); show(1); };
@@ -125,7 +127,7 @@ function show(keep) {
   if (!keep) scrollTo(0, 0);
 }
 /* عزل اتجاه الأرقام مع وحداتها داخل النص العربي، مثل 166 A و52°C */
-const LAT = /[-−]?[A-Za-z0-9][A-Za-z0-9.,×=%°µΩ+\/ –-]*[A-Za-z0-9%°Ω]/g;
+const LAT = /[-−]?[A-Za-z0-9][A-Za-z0-9.,×=%°µΩ+\/ –-]*[A-Za-z0-9%°Ω²³]/g;
 function isolate(root) {
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
   while (n = w.nextNode()) { const v = n.nodeValue; if (/\d/.test(v) && !v.includes('\u2066')) n.nodeValue = v.replace(LAT, m => /\d/.test(m) && /[^\d.,]/.test(m) ? '\u2066' + m + '\u2069' : m); }

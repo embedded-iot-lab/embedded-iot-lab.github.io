@@ -1,6 +1,6 @@
 /* التطبيق والإصدار: التثبيت، والتحديث، ورمز QR */
 window.AppInfo = (() => {
-const VERSION = '1.4.0', SITE = 'https://embedded-iot-lab.github.io/drone-lab/', LINK = SITE + 'index.html', NEWS = ['محاكي تخطيط المسح والفحص: خرائط وألواح شمسية وخطوط نقل', 'معايرة المحركات والمراوح على جداول اختبار منشورة', 'صفحة التطبيقات الهندسية واتجاهات بحثية', 'إصلاح تعارض العمل دون اتصال مع منصة التحليل المرئي'];
+const VERSION = '1.5.0', SITE = 'https://embedded-iot-lab.github.io/drone-lab/', LINK = SITE + 'index.html', NEWS = ['محاكي تشخيص أعطال الألواح الشمسية: 12 نمطًا حراريًا مع الصورة المرئية ومنحنى I-V', 'وضع اختبار من عشر حالات عشوائية مع التصحيح والدرجة', 'دليل الأنماط الحرارية وتوزيع مجموعة بيانات عامة للتعلم العميق'];
 const $ = s => document.querySelector(s), here = location.href.startsWith(SITE), ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let ask = null, apk = null, fresh = '';
