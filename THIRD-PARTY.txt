@@ -229,3 +229,5 @@ fonts/: IBM Plex Sans Arabic, Copyright (c) IBM Corp. with Reserved Font Name "P
 road-scene.js contains three.js r170, MIT License, Copyright (c) 2010-2024 three.js authors, https://github.com/mrdoob/three.js. The MIT License text above applies. The vehicle shapes were made for this platform.
 
 Street shape around the vehicle (road-data.js): map data (c) OpenStreetMap contributors, Open Database License 1.0, fetched after consent from the Overpass server of Private.coffee. No copy of the data is included here.
+
+sign.bin: small network trained for this platform on the German Traffic Sign Recognition Benchmark (GTSRB), J. Stallkamp, M. Schlipsing, J. Salmen, C. Igel, Institut für Neuroinformatik, Ruhr-Universität Bochum, https://benchmark.ini.rub.de/, and on signs drawn for this platform. The pictures themselves are not included.
