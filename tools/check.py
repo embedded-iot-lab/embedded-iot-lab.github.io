@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+"""Run before every publish: python3 tools/check.py   (needs node). Exit code 1 means: do not publish."""
+import base64, glob, hashlib, os, re, shutil, subprocess, sys, tempfile
+os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+bad, rd = [], lambda f: open(f, encoding='utf-8').read()
+tmp = tempfile.mkdtemp()
+for f in sorted(glob.glob('*.js')):
+    t = os.path.join(tmp, 'x.mjs'); shutil.copy(f, t)
+    if subprocess.run(['node', '--check', t], capture_output=True).returncode: bad.append(f'{f}: syntax error')
+csp = {}
+for f in sorted(glob.glob('*.html') + glob.glob('*.js')):
+    if re.search(r'^(<{7} |>{7} )', rd(f), re.M): bad.append(f'{f}: conflict markers')
+for f in sorted(glob.glob('*.html')):
+    s = rd(f); m = re.search(r'Content-Security-Policy" content="([^"]*)"', s)
+    if not m: bad.append(f'{f}: no Content-Security-Policy'); continue
+    csp[f] = m[1]
+    for x in re.findall(r'<script(?![^>]*src)[^>]*>(.*?)</script>', s, re.S):
+        if base64.b64encode(hashlib.sha256(x.encode()).digest()).decode() not in m[1]: bad.append(f'{f}: inline script changed, its hash is not in the policy')
+allow = ' '.join(csp.values())
+for f in sorted(glob.glob('*.js')):
+    for h in set(re.findall(r'(?:fetch\(|\.src=)["`](https://[a-z0-9.-]+)', rd(f))):
+        if h not in allow: bad.append(f'{f}: {h} is not in the policy')
+sw = rd('sw.js'); lst = re.findall(r'"([\w./-]+\.(?:js|mjs|html|json|bin|css|woff2|svg|png|webmanifest))"', sw)
+bad += [f'sw.js: {x} is missing' for x in lst if not os.path.exists(x)]
+bad += [f'sw.js: {f} is not kept for offline use' for f in glob.glob('*.js') + glob.glob('*.html') if f not in lst + ['sw.js', 'index.html']]
+bad += [f'{f}: stray picture' for f in glob.glob('*.png') if f not in ('icon-192.png', 'icon-512.png')]
+print('\n'.join(bad) or 'OK'); sys.exit(bool(bad))
