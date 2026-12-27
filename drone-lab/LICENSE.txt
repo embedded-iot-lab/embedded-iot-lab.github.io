@@ -1,0 +1,3 @@
+© 2026 محمد حمزة خضر (Mohammed Hamzah Khudhur). جميع الحقوق محفوظة.
+All rights reserved. No copying, redistribution or reuse without written permission.
+يُستثنى vendor/three.min.js، وهو برنامج three.js برخصة MIT (vendor/three-LICENSE.txt).

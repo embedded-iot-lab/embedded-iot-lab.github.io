@@ -1,0 +1,68 @@
+{
+ "id": "/drone-lab/",
+ "name": "مختبر الطائرات المسيّرة",
+ "short_name": "مختبر المسيّرات",
+ "description": "مختبر افتراضي لتعلّم بناء الطائرات المسيّرة المدنية ومحاكاة طيرانها.",
+ "lang": "ar",
+ "dir": "rtl",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#075a80",
+ "theme_color": "#15191b",
+ "categories": [
+  "education"
+ ],
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "shot-phone.png",
+   "sizes": "780x1688",
+   "type": "image/png",
+   "label": "محاكي الطيران"
+  },
+  {
+   "src": "shot-wide.png",
+   "sizes": "1280x800",
+   "type": "image/png",
+   "form_factor": "wide",
+   "label": "الصفحة الرئيسية"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "محاكي الطيران",
+   "url": "./index.html#sim-main"
+  },
+  {
+   "name": "محاكيات الأجزاء",
+   "url": "./index.html#sim-parts"
+  }
+ ]
+}
