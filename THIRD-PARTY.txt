@@ -237,3 +237,27 @@ Strike model (inside safety-strike.js), fitted on joint positions computed from 
 look.1.bin, look.2.bin: Youtu ReID Baseline (person re-identification), Copyright Tencent Youtu Lab, from the OpenCV Zoo, https://github.com/opencv/opencv_zoo/tree/main/models/person_reid_youtureid, Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0. Changed here: weights stored in 8 bits and input size 96 x 192.
 
 MediaPipe Tasks Vision 1.5.0 (folder face-engine, from the npm package @mediapipe/tasks-vision), Copyright The MediaPipe Authors. Apache License 2.0; licence text in face-engine/LICENSE. The source-map line was removed from vision_bundle.mjs.
+
+kind.bin: MobileNetV3-Small trained on ImageNet, from https://github.com/d-li14/mobilenetv3.pytorch, MIT License. The last layer was replaced by one fitted here on vehicles seen in the platform owner's own driving clips; weights stored in 16 bits.
+
+MIT License
+
+Copyright (c) 2019 Duo LI
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
