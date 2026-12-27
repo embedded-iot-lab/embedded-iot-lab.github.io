@@ -1,0 +1,2 @@
+/*! (c) 2026 Mohammed Hamzah Khudhur. All rights reserved. Copying or reuse without written permission is not allowed. */
+(()=>{const o=document.querySelector(".top>.card"),t=document.querySelector(".top>div:first-child");if(!o||!t)return;const e=document.createElement("div");e.id="rset",t.append(e);const r=()=>{for(const c of[...o.children])c.tagName==="DETAILS"&&e.append(c);const n=document.getElementById("act");n&&n.parentNode===t&&e.previousElementSibling!==n&&e.nextElementSibling!==n&&t.append(e)};new MutationObserver(r).observe(o,{childList:!0}),r()})();
