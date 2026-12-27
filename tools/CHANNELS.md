@@ -8,5 +8,5 @@
 Rules for changes in `beta/`:
 - Both copies share one browser storage (localStorage, IndexedDB, the `hall-engine` cache). Never raise the version of an existing IndexedDB database or change the shape of stored data in a way the stable copy cannot read: use a new name instead.
 - A retrained `.bin` of the same size needs a new file name, because the engine cache knows files by name and size.
-- `account.html` always opens from the root: Google sign-in is registered for that address only.
+- Google sign-in is registered for `/account.html` only: `redirect_uri` is always that address, in both copies. The answer is finished there and the account is shared.
 - The sw.js cache name keeps the form `hallsite-…` in both copies; the file renames it by itself under `beta/`.
