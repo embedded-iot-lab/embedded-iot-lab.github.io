@@ -221,3 +221,5 @@ MIT License: Permission is hereby granted, free of charge, to any person obtaini
 road-net.js: small network trained for this platform on vehicle positions from the Next Generation Simulation (NGSIM) US-101 trajectories, U.S. Department of Transportation, Federal Highway Administration, https://data.transportation.gov/d/8ect-6jqj (smoothed copy: https://github.com/Rim-El-Ballouli/NGSIM-US-101-trajectory-dataset-smoothing). The recordings themselves are not included.
 
 lane.bin: road area and lane line parts of YOLOP (320 x 320), MIT License, Copyright (c) 2021 Hust Visual Learning Team, https://github.com/hustvl/YOLOP (D. Wu et al., "YOLOP: You Only Look Once for Panoptic Driving Perception"). The MIT License text above applies.
+
+Map, place search and routes (road-map.js): map data (c) OpenStreetMap contributors, Open Database License 1.0, https://www.openstreetmap.org/copyright. Search by Nominatim (OpenStreetMap Foundation). Routes by OSRM on the FOSSGIS server. No copy of the data is included here.
