@@ -135,39 +135,40 @@ function calc(d) {
 }
 const f0 = x => Math.round(x).toLocaleString('en-US'), f1 = x => (Math.round(x * 10) / 10).toFixed(1), f2 = x => x.toFixed(2);
 function checks(d, c) {
-  const r = [], add = (part, lv, t, x) => r.push({ part, lv, t, x });
+  const r = [], add = (id, part, lv, t, x) => r.push({ id, part, lv, t, x });
   if (c.wing) {
     const g = c.wing, v = c.cr;
-    add('frame', v.ok ? v.vmax < g.vs * 1.8 ? 'warn' : 'ok' : 'bad', `سرعة الانهيار ${f1(g.vs)} m/s والقصوى ${f1(v.vmax)} m/s`, v.ok ? 'المدى بين السرعتين هو مجال الطيران الآمن. سرعة الطواف ' + f1(g.vc) + ' m/s.' : 'القدرة لا تكفي للطيران المستوي. كبّر الجناح أو خفّف الوزن أو اختر خطوة مروحة أعلى.');
-    add('frame', c.load > 110 ? 'bad' : c.load > 75 ? 'warn' : 'ok', `حمل الجناح ${f0(c.load)} g/dm²`, c.load > 75 ? 'جناح محمّل يحتاج سرعة إقلاع وهبوط عالية. زد مساحة الجناح.' : 'مناسب للإقلاع والهبوط بسرعة معتدلة.');
-    add('frame', g.AR < 4.5 ? 'warn' : 'ok', `نسبة الباع إلى الوتر ${f1(g.AR)}`, g.AR < 4.5 ? 'جناح قصير عريض، مقاومته المستحثة عالية. زد الباع.' : 'كفاءة الجناح مقبولة.');
-    if (d.wind > g.vc * .6) add('frame', d.wind > g.vc * .9 ? 'bad' : 'warn', `الريح ${f0(d.wind)} m/s مقابل طواف ${f1(g.vc)} m/s`, 'قد لا تتقدم الطائرة عكس الريح. لا تطر بهذه الظروف.');
+    add('stall', 'frame', v.ok ? v.vmax < g.vs * 1.8 ? 'warn' : 'ok' : 'bad', `سرعة الانهيار ${f1(g.vs)} m/s والقصوى ${f1(v.vmax)} m/s`, v.ok ? 'المدى بين السرعتين هو مجال الطيران الآمن. سرعة الطواف ' + f1(g.vc) + ' m/s.' : 'القدرة لا تكفي للطيران المستوي. كبّر الجناح أو خفّف الوزن أو اختر خطوة مروحة أعلى.');
+    add('load', 'frame', c.load > 110 ? 'bad' : c.load > 75 ? 'warn' : 'ok', `حمل الجناح ${f0(c.load)} g/dm²`, c.load > 75 ? 'جناح محمّل يحتاج سرعة إقلاع وهبوط عالية. زد مساحة الجناح.' : 'مناسب للإقلاع والهبوط بسرعة معتدلة.');
+    add('ar', 'frame', g.AR < 4.5 ? 'warn' : 'ok', `نسبة الباع إلى الوتر ${f1(g.AR)}`, g.AR < 4.5 ? 'جناح قصير عريض، مقاومته المستحثة عالية. زد الباع.' : 'كفاءة الجناح مقبولة.');
+    if (d.wind > g.vc * .6) add('wind', 'frame', d.wind > g.vc * .9 ? 'bad' : 'warn', `الريح ${f0(d.wind)} m/s مقابل طواف ${f1(g.vc)} m/s`, 'قد لا تتقدم الطائرة عكس الريح. لا تطر بهذه الظروف.');
   }
-  if (d.type === 'wing') add('motor', c.twr < .3 ? 'bad' : c.twr < .5 ? 'warn' : 'ok', `نسبة الدفع إلى الوزن ${f2(c.twr)}`, c.twr < .5 ? 'الإقلاع من المدرج بطيء أو متعذر. المطلوب 0.5 فأكثر للجناح الثابت.' : 'تكفي للإقلاع والصعود، فالجناح هو الذي يحمل الوزن.');
-  else add('motor', c.twr < 1.2 ? 'bad' : c.twr < 2 ? 'warn' : 'ok', `نسبة الدفع إلى الوزن ${f1(c.twr)}`,
+  if (d.type === 'wing') add('twr', 'motor', c.twr < .3 ? 'bad' : c.twr < .5 ? 'warn' : 'ok', `نسبة الدفع إلى الوزن ${f2(c.twr)}`, c.twr < .5 ? 'الإقلاع من المدرج بطيء أو متعذر. المطلوب 0.5 فأكثر للجناح الثابت.' : 'تكفي للإقلاع والصعود، فالجناح هو الذي يحمل الوزن.');
+  else add('twr', 'motor', c.twr < 1.2 ? 'bad' : c.twr < 2 ? 'warn' : 'ok', `نسبة الدفع إلى الوزن ${f1(c.twr)}`,
     c.twr < 1.2 ? 'الطائرة لا تقلع أو لا يمكن التحكم بها. خفّف الوزن أو استعمل محركًا ومروحة أكبر.' : c.twr < 2 ? 'تقلع لكن الاحتياط قليل أمام الريح والمناورة. المطلوب 2 فأكثر.' : 'احتياط كافٍ للإقلاع والمناورة.');
   const mr = c.full.I / c.m.Imax;
-  add('motor', mr > 1.25 ? 'bad' : mr > 1 ? 'warn' : 'ok', `تيار المحرك الأقصى ${f1(c.full.I)} A من حد تقديري ${f1(c.m.Imax)} A`,
+  add('heat', 'motor', mr > 1.25 ? 'bad' : mr > 1 ? 'warn' : 'ok', `تيار المحرك الأقصى ${f1(c.full.I)} A من حد تقديري ${f1(c.m.Imax)} A`,
     mr > 1.25 ? 'المحرك يحترق عند الخانق الكامل. قلّل قطر المروحة أو خطوتها أو KV أو عدد الخلايا.' : mr > 1 ? 'مقبول لثوانٍ فقط. لا تُطل الطيران بالخانق الكامل.' : 'المحرك ضمن حدوده الحرارية.');
   const er = d.escA / c.full.I;
-  add('esc', er < 1 ? 'bad' : er < 1.2 ? 'warn' : 'ok', `منظم السرعة ${f0(d.escA)} A مقابل سحب ${f1(c.full.I)} A`,
+  add('esc', 'esc', er < 1 ? 'bad' : er < 1.2 ? 'warn' : 'ok', `منظم السرعة ${f0(d.escA)} A مقابل سحب ${f1(c.full.I)} A`,
     er < 1.2 ? `اختر منظمًا لا يقل عن ${f0(Math.ceil(c.full.I * 1.2 / 5) * 5)} A (السحب مع هامش 20%).` : 'الهامش 20% أو أكثر.');
   const br = c.b.maxA / c.Itot;
-  add('battery', br < .7 ? 'bad' : br < 1.1 ? 'warn' : 'ok', `البطارية تعطي ${f0(c.b.maxA)} A والسحب الأقصى ${f0(c.Itot)} A`,
+  add('batt', 'battery', br < .7 ? 'bad' : br < 1.1 ? 'warn' : 'ok', `البطارية تعطي ${f0(c.b.maxA)} A والسحب الأقصى ${f0(c.Itot)} A`,
     br < 1.1 ? 'ارفع السعة أو معدل التفريغ C، أو حدّد الخانق الأقصى، وإلا هبط الجهد وسخنت البطارية.' : 'معدل التفريغ كافٍ.');
-  if (d.type !== 'wing') add('prop', c.gap < 0 ? 'bad' : d.pd > c.maxProp ? 'warn' : 'ok', c.gap < 0 ? 'المراوح تتداخل مع بعضها' : `الفراغ بين مروحتين متجاورتين ${f0(c.gap)} mm`,
+  if (d.type !== 'wing') add('gap', 'prop', c.gap < 0 ? 'bad' : d.pd > c.maxProp ? 'warn' : 'ok', c.gap < 0 ? 'المراوح تتداخل مع بعضها' : `الفراغ بين مروحتين متجاورتين ${f0(c.gap)} mm`,
     d.pd > c.maxProp ? `أكبر مروحة لهذا الهيكل ${f1(c.maxProp)} بوصة تقريبًا.` : 'المروحة مناسبة لمقاس الهيكل.');
-  add('prop', c.mach > .9 ? 'bad' : c.mach > .72 ? 'warn' : 'ok', `سرعة طرف الريشة ${f2(c.mach)} ماخ`, c.mach > .72 ? 'تقترب من سرعة الصوت: ضجيج وهبوط في الكفاءة. خفّض KV أو القطر.' : 'بعيدة عن سرعة الصوت.');
-  if (d.type !== 'wing') add('frame', c.arm.sf < 1.5 ? 'bad' : c.arm.sf < 3 ? 'warn' : 'ok', `معامل أمان الذراع ${f1(c.arm.sf)}`, c.arm.sf < 3 ? 'زد سماكة الذراع أولًا، فالإجهاد يقل مع مربع السماكة.' : 'الذراع يتحمل الدفع الكامل.');
-  add('radio', c.link.bound ? 'ok' : 'bad', c.link.bound ? 'المرسل والمستقبل بالبروتوكول نفسه' : 'بروتوكول المرسل لا يطابق المستقبل', c.link.bound ? `المدى الآمن التقديري ${f0(c.link.safe)} m.` : 'لن يتم الاقتران (Binding). اختر البروتوكول نفسه للطرفين.');
+  add('mach', 'prop', c.mach > .9 ? 'bad' : c.mach > .72 ? 'warn' : 'ok', `سرعة طرف الريشة ${f2(c.mach)} ماخ`, c.mach > .72 ? 'تقترب من سرعة الصوت: ضجيج وهبوط في الكفاءة. خفّض KV أو القطر.' : 'بعيدة عن سرعة الصوت.');
+  if (d.type !== 'wing') add('arm', 'frame', c.arm.sf < 1.5 ? 'bad' : c.arm.sf < 3 ? 'warn' : 'ok', `معامل أمان الذراع ${f1(c.arm.sf)}`, c.arm.sf < 3 ? 'زد سماكة الذراع أولًا، فالإجهاد يقل مع مربع السماكة.' : 'الذراع يتحمل الدفع الكامل.');
+  add('bind', 'radio', c.link.bound ? 'ok' : 'bad', c.link.bound ? 'المرسل والمستقبل بالبروتوكول نفسه' : 'بروتوكول المرسل لا يطابق المستقبل', c.link.bound ? `المدى الآمن التقديري ${f0(c.link.safe)} m.` : 'لن يتم الاقتران (Binding). اختر البروتوكول نفسه للطرفين.');
   const need = 1 + (d.gps !== 'none') + (d.vtx !== 'none'), u = FC[d.fc].uart;
-  add('fc', u < need ? 'bad' : 'ok', `منافذ UART المطلوبة ${need} والمتاحة ${u}`, u < need ? 'المتحكم لا يكفي لتوصيل المستقبل مع بقية الملحقات.' : 'المنافذ كافية.');
+  add('uart', 'fc', u < need ? 'bad' : 'ok', `منافذ UART المطلوبة ${need} والمتاحة ${u}`, u < need ? 'المتحكم لا يكفي لتوصيل المستقبل مع بقية الملحقات.' : 'المنافذ كافية.');
   const nav = FC[d.fc].nav && c.gps.ok;
-  add('gps', nav ? 'ok' : d.gpsReq ? 'bad' : 'warn', nav ? `العودة إلى نقطة الإقلاع متاحة (${c.gps.sats} قمرًا)` : 'وحدة GPS غير جاهزة للملاحة', nav ? 'المتحكم يدعم الملاحة والأقمار كافية.' : 'تحتاج متحكمًا يدعم الملاحة ووحدة GPS ترى 6 أقمار على الأقل. عند فقد الإشارة ستهبط الطائرة في مكانها.');
-  if (c.n > 4 && (d.fc === 'bf' || d.fc === 'inav')) add('fc', 'warn', `معالج ${d.fc === 'bf' ? 'F405' : 'F722'} مع ${c.n} محركات`, 'توجيهات Betaflight للمصنّعين تحصر تصاميم F4 وF7 الجديدة بأربعة مخارج محركات. اختر متحكم H7 للخماسية وما فوقها.');
+  add('nav', 'gps', nav ? 'ok' : d.gpsReq ? 'bad' : 'warn', nav ? `العودة إلى نقطة الإقلاع متاحة (${c.gps.sats} قمرًا)` : 'وحدة GPS غير جاهزة للملاحة', nav ? 'المتحكم يدعم الملاحة والأقمار كافية.' : 'تحتاج متحكمًا يدعم الملاحة ووحدة GPS ترى 6 أقمار على الأقل. عند فقد الإشارة ستهبط الطائرة في مكانها.');
+  if (c.n > 4 && (d.fc === 'bf' || d.fc === 'inav')) add('cpu', 'fc', 'warn', `معالج ${d.fc === 'bf' ? 'F405' : 'F722'} مع ${c.n} محركات`, 'توجيهات Betaflight للمصنّعين تحصر تصاميم F4 وF7 الجديدة بأربعة مخارج محركات. اختر متحكم H7 للخماسية وما فوقها.');
   const wr = wire(d, c);
-  add('wiring', wr.T > 180 || c.Ih > CONN[d.conn].a ? 'bad' : wr.T > 110 || c.Itot > CONN[d.conn].a * 2 ? 'warn' : 'ok', `سلك ${d.awg} AWG مع موصل ${CONN[d.conn].l}`, `حرارة السلك المتوقعة ${f0(wr.T)}°C وهبوط الجهد عند الذروة ${f2(wr.dV)} V.${c.Itot > CONN[d.conn].a * 2 ? ` ذروة التيار ${f0(c.Itot)} A أعلى من ضعف تيار الموصل المستمر، فلا تُطل الخانق الكامل أو اختر موصلًا أكبر.` : ''}`);
-  add('fc', d.usbOn ? 'bad' : 'ok', d.usbOn ? 'كابل USB ما زال موصولًا' : 'كابل USB مفصول', d.usbOn ? 'المتحكم يمنع تسليح المحركات أثناء الاتصال بالحاسوب. افصل الكابل قبل الطيران.' : 'جاهز للتسليح.');
+  add('wire', 'wiring', wr.T > 180 || c.Ih > CONN[d.conn].a ? 'bad' : wr.T > 110 || c.Itot > CONN[d.conn].a * 2 ? 'warn' : 'ok', `سلك ${d.awg} AWG مع موصل ${CONN[d.conn].l}`, `حرارة السلك المتوقعة ${f0(wr.T)}°C وهبوط الجهد عند الذروة ${f2(wr.dV)} V.${c.Itot > CONN[d.conn].a * 2 ? ` ذروة التيار ${f0(c.Itot)} A أعلى من ضعف تيار الموصل المستمر، فلا تُطل الخانق الكامل أو اختر موصلًا أكبر.` : ''}`);
+  add('usb', 'fc', d.usbOn ? 'bad' : 'ok', d.usbOn ? 'كابل USB ما زال موصولًا' : 'كابل USB مفصول', d.usbOn ? 'المتحكم يمنع تسليح المحركات أثناء الاتصال بالحاسوب. افصل الكابل قبل الطيران.' : 'جاهز للتسليح.');
+  const top = Math.max(...BLD.map(b => b.h)); if (d.type !== 'wing' && d.rth < top + 3) add('rth', 'gps', 'warn', `ارتفاع العودة ${f0(d.rth)} m وأعلى مبنى ${f0(top)} m`, 'قد تصطدم الطائرة بالمبنى أثناء العودة الآلية. ارفعه فوق أعلى عائق بثلاثة أمتار على الأقل.');
   return r;
 }
 function wire(d, c) {
@@ -208,20 +209,21 @@ function acquire(s, d, c, dt) {
   s.gt += dt; s.sat = s.gcut ? 0 : Math.round(c.gps.sats * (1 - Math.exp(-s.gt / 2.2)));
   if (!s.fix && s.sat >= 6 && s.gt > 3) { s.fix = 1; const e = c.gps.sigma; s.hx = .8 * e; s.hz = -.55 * e; say(s, 'ok', `اكتمل تثبيت GPS (${c.gps.fix})، سُجلت نقطة الإقلاع`); if (s.queue) { const q = s.queue; s.queue = ''; command(s, d, c, q); } }
 }
+const blocked = c => c.checks.filter(k => k.lv === 'bad' && ['usb', 'bind', 'uart', 'gap', 'nav'].includes(k.id));
 function command(s, d, c, cmd) {
   if (cmd === 'gps') { if (d.gps === 'none') return say(s, 'bad', 'لا توجد وحدة GPS في هذا التصميم'); s.gcut = s.gcut ? 0 : 1; say(s, s.gcut ? 'warn' : 'ok', s.gcut ? 'فُقدت إشارة GPS' : 'عادت إشارة GPS'); return; }
-  if (['arm', 'takeoff', 'mission'].includes(cmd) && s.mode === 'off' && d.gps !== 'none' && c.gps.ok && !s.fix && !s.gcut && (d.gpsReq || cmd === 'mission')) { s.queue = cmd; return say(s, 'ok', 'بانتظار تثبيت GPS، وسيُنفَّذ الأمر عند اكتماله'); }
+  if (['arm', 'takeoff', 'mission'].includes(cmd) && s.mode === 'off' && !blocked(c).length && d.gps !== 'none' && c.gps.ok && !s.fix && !s.gcut && (d.gpsReq || cmd === 'mission')) { s.queue = cmd; return say(s, 'ok', 'بانتظار تثبيت GPS، وسيُنفَّذ الأمر عند اكتماله'); }
   const nav = navOk(s, d, c), air = s.y > .05 || ['takeoff', 'hover', 'mission', 'rth', 'land'].includes(s.mode);
   if (cmd === 'arm') {
     if (s.mode !== 'off') return;
-    const stop = c.checks.filter(k => k.lv === 'bad' && (/USB|بروتوكول المرسل|UART|تتداخل|GPS غير/.test(k.t)));
+    const stop = blocked(c);
     if (d.gpsReq && s.gcut) return say(s, 'bad', 'رُفض التسليح: لا توجد إشارة GPS');
     if (stop.length) return say(s, 'bad', 'رُفض التسليح: ' + stop.map(k => k.t).join('، '));
     s.mode = 'armed'; return say(s, 'ok', 'تم تسليح المحركات، المراوح تدور على الخانق الأدنى');
   }
   if (cmd === 'disarm') { if (s.mode === 'armed') { s.mode = 'off'; say(s, 'ok', 'أُطفئت المحركات'); } return; }
   if (cmd === 'takeoff' || cmd === 'mission') {
-    if (s.mode === 'off') command(s, d, c, 'arm');
+    if (s.mode === 'off') { command(s, d, c, 'arm'); if (s.mode === 'off') return; }
     if (cmd === 'mission' && !nav) return say(s, 'bad', 'المهمة الآلية تحتاج GPS ومتحكم ملاحة');
     if (s.mode === 'armed') { s.mode = 'takeoff'; s.stuck = 0; s.next = cmd === 'mission' ? 'mission' : 'hover'; s.wp = 0; s.gam = s.bank = s.va = 0; s.crs = undefined; s.hold = undefined; if (d.type === 'wing') { s.x = s.y = s.z = 0; s.yaw = Math.PI; } say(s, 'ok', d.type === 'wing' ? 'تسارع على المدرج' : d.type === 'vtol' && cmd === 'mission' ? 'إقلاع عمودي إلى ارتفاع 40 m' : 'إقلاع إلى ارتفاع 10 m'); }
     else if (cmd === 'mission' && s.mode === 'hover') { s.mode = 'mission'; s.wp = 0; say(s, 'ok', 'بدأت المهمة الآلية'); }

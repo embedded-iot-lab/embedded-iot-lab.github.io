@@ -33,19 +33,51 @@ function field(k) {
   if (f.t === 'b') return `<label class="chk"><input type="checkbox" id="${id}" data-k="${k}" ${v ? 'checked' : ''}><span>${f.l}</span></label>`;
   if (f.t === 's') return `<div class="fld">${lab}<select id="${id}" data-k="${k}">${f.o.map(o => `<option value="${o[0]}" ${String(o[0]) === String(v) ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div>`;
   if (f.t === 'r') return `<div class="fld">${lab}<input type="range" id="${id}" data-k="${k}" min="${f.min}" max="${f.max}" step="${f.step}" value="${v}"></div>`;
-  return `<div class="fld">${lab}<input id="${id}" data-k="${k}" ${f.t === 'n' ? `type="number" inputmode="decimal" min="${f.min}" max="${f.max}" step="any"` : 'type="text" inputmode="decimal" maxlength="6"'} value="${esc(v)}" list="${id}-l" autocomplete="off"><datalist id="${id}-l">${f.list.map(x => `<option value="${x}">`).join('')}</datalist></div>`;
+  return `<div class="fld">${lab}<div class="stp"><button type="button" data-st="-1" aria-label="إنقاص ${f.l}">−</button><input id="${id}" data-k="${k}" ${f.t === 'n' ? `type="number" inputmode="decimal" min="${f.min}" max="${f.max}" step="any"` : 'type="text" inputmode="decimal" maxlength="6"'} value="${esc(v)}" list="${id}-l" autocomplete="off"><datalist id="${id}-l">${f.list.map(x => `<option value="${x}">`).join('')}</datalist><button type="button" data-st="1" aria-label="زيادة ${f.l}">+</button></div></div>`;
 }
 document.addEventListener('input', e => {
   const k = e.target.dataset?.k; if (!k) return; const f = FL[k]; let v = e.target.value;
   if (f.t === 'b') v = e.target.checked ? 1 : 0;
-  else if (f.t === 'n' || f.t === 'r') { if (v === '' || !isFinite(v)) return; v = E.clamp(+v, f.min, f.max); }
-  else if (f.t === 'c' && !E.parseMotor(v)) { e.target.setAttribute('aria-invalid', 'true'); return; } else if (NUMK.has(k)) v = +v;
-  const was = D.type; e.target.removeAttribute('aria-invalid'); D[k] = v; const o = $(`#f-${k}-o`); if (o) o.textContent = v; store.set('design', D);
+  else if (f.t === 'n' || f.t === 'r') { if (v === '' || !isFinite(v) || +v < f.min || +v > f.max) { inv[k] = v === '' ? 'أدخل رقمًا' : `خارج المدى المسموح من ${f.min} إلى ${f.max}`; mark(); return; } v = +v; }
+  else if (f.t === 'c' && !E.parseMotor(v)) { inv[k] = /^\s*\d\d00/.test(v) ? 'رقم غير صالح: آخر رقمين ارتفاع العضو الثابت، ولا يكون صفرًا' : 'رقم غير صالح: أول رقمين القطر من 08 إلى 90، وآخر رقمين الارتفاع من 02 إلى 50'; mark(); return; } else if (NUMK.has(k)) v = +v;
+  const was = D.type; delete inv[k]; recent = [k, ...recent.filter(x => x !== k)]; D[k] = v; const o = $(`#f-${k}-o`); if (o) o.textContent = v; store.set('design', D);
   if (k === 'type') { const W = t => t === 'wing' ? 1 : t === 'vtol' ? 2 : 0; if (W(was) !== W(v)) load(own[v]); const op = $$('details.g').map(x => x.open), y = scrollY; show(1); $$('details.g').forEach((x, i) => { x.open = op[i]; }); scrollTo(0, y); $('#f-type')?.focus({ preventScroll: true }); return; }
-  listeners.forEach(fn => fn(k));
+  listeners.forEach(fn => fn(k)); mark();
 });
-/* عند مغادرة الحقل تظهر القيمة المستعملة فعلًا في الحساب */
-document.addEventListener('change', e => { const k = e.target.dataset?.k; if (k && 'nc'.includes(FL[k].t)) { e.target.value = D[k]; e.target.removeAttribute('aria-invalid'); } });
+/* تلوين القيم: أخضر مناسب، أصفر مقبول بتحفظ، أحمر خطأ. القيمة المرفوضة تبقى ظاهرة ولا تُستعمل في الحساب */
+let inv = {}, recent = [], G = { out: {}, W: D }, mt = 0;
+const FREE = new Set(['type', 'wind', 'thr', 'vfly', 'dist', 'P', 'I', 'D', 'sky', 'env', 'txmw', 'rth', 'gpsReq']), SIGN = { ok: '✓', warn: '!', bad: '✕' };
+const label = (k, v) => { const f = FL[k]; return f.t === 's' ? f.o.find(o => String(o[0]) === String(v))?.[1] ?? v : f.t === 'b' ? (v ? 'مفعّل' : 'غير مفعّل') : v; };
+function grade() { G = Grade.run(D, FL, recent, hid); for (const k in inv) G.out[k] = { lv: 'bad', why: inv[k], fix: D[k] }; return G; }
+function hint(k, r) {
+  if (r) return `<span class="${r.lv}">${SIGN[r.lv]} ${r.why}.</span>${r.fix !== undefined ? ` <button type="button" class="fix" data-fix="${k}">${FL[k].t === 'b' ? 'غيّره إلى: ' : 'استعمل '}${label(k, r.fix)}</button>` : ''}`;
+  if (FREE.has(k) || !Grade.linked.has(k) || !'nc'.includes(FL[k].t)) return '';
+  const q = Grade.range(G.W, k, FL); if (q.list) { const i = q.list.filter(x => x !== String(D[k])).slice(0, 4); return `<span class="ok">✓ مناسب.</span>${i.length ? ' يناسب أيضًا: ' + i.join('، ') : ''}`; }
+  return `<span class="ok">✓ مناسب.</span> ${q.lo != null && q.hi != null ? `المدى المناسب ${q.lo} إلى ${q.hi}` : q.hi != null ? `المناسب حتى ${q.hi}` : q.lo != null ? `المناسب من ${q.lo} فأكثر` : ''}`;
+}
+function paint() {
+  grade(); const o = G.out;
+  $$('[data-k]', $('#app')).forEach(el => {
+    const k = el.dataset.k, box = el.closest('.fld,.chk'); if (!box) return; const r = o[k], open = !el.closest('details:not([open])');
+    box.dataset.lv = r ? r.lv : FREE.has(k) ? '' : 'ok'; r?.lv === 'bad' ? el.setAttribute('aria-invalid', 'true') : el.removeAttribute('aria-invalid');
+    if (!open && !r) return; let h = $(`#f-${k}-h`); if (!h) { h = document.createElement('p'); h.className = 'hint'; h.id = `f-${k}-h`; box.after(h); el.setAttribute('aria-describedby', h.id); } const t = hint(k, r); if (h.dataset.t !== t) { h.dataset.t = t; h.innerHTML = t; }
+  });
+  $$('details.g').forEach(g => { const l = $$('[data-k]', g).map(x => o[x.dataset.k]?.lv), b = l.filter(x => x === 'bad').length, w = l.filter(x => x === 'warn').length, m = $('summary', g); m.dataset.lv = b ? 'bad' : w ? 'warn' : 'ok'; let e = $('em', m); if (!e) { e = document.createElement('em'); m.append(e); } e.textContent = b ? `✕ ${b}` : w ? `! ${w}` : '✓'; e.setAttribute('aria-label', b ? `قيم خاطئة: ${b}` : w ? `تنبيهات: ${w}` : 'كل القيم مناسبة'); });
+  const S = $('#gsum'); if (S) { const l = Object.entries(o).filter(x => FL[x[0]]).sort((a, b) => (a[1].lv === 'bad' ? 0 : 1) - (b[1].lv === 'bad' ? 0 : 1)), b = l.filter(x => x[1].lv === 'bad').length;
+    S.innerHTML = l.length ? `<h2 class="${b ? 'bad' : 'warn'}">${b ? (b === 1 ? 'قيمة واحدة خاطئة' : `قيم خاطئة: ${b}`) : (l.length === 1 ? 'تنبيه واحد' : `تنبيهات: ${l.length}`)}</h2><ol>${l.map(([k, r]) => `<li><b>${FL[k].l}: <span class="${r.lv}">${esc(inv[k] ? $('#f-' + k)?.value || 'فارغ' : label(k, D[k]))}</span></b> ${hint(k, r)}</li>`).join('')}</ol>${l.filter(x => x[1].fix !== undefined).length > 1 ? '<button type="button" class="btn go" data-fix="*">تصحيح كل القيم</button>' : ''}` : '<p class="ok"><b>✓ كل القيم مناسبة، والطائرة جاهزة للإقلاع.</b></p>'; }
+}
+function mark(now) { clearTimeout(mt); if (now) paint(); else mt = setTimeout(paint, 90); }
+function put(k, v) { const el = $('#f-' + k); if (el) { if (FL[k].t === 'b') el.checked = !!v; else el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); } else { delete inv[k]; D[k] = v; store.set('design', D); listeners.forEach(fn => fn(k)); mark(); } }
+/* فتح المجموعات التي فيها خطأ */
+function reveal() { mark(1); $$('details.g').forEach(g => { if ($('[data-lv=bad]', g)) g.open = true; }); return Object.entries(G.out).filter(x => x[1].lv === 'bad' && x[1].fix !== undefined).map(([k, r]) => `${FL[k].l} ${label(k, r.fix)}`); }
+document.addEventListener('click', e => { const b = e.target.closest('[data-fix]'); if (!b) return; const k = b.dataset.fix; if (k !== '*') return put(k, G.out[k].fix); const l = Object.entries(G.out).filter(x => x[1].fix !== undefined); l.forEach(([q, r]) => put(q, r.fix)); });
+document.addEventListener('toggle', e => { if (e.target.matches?.('details.g') && e.target.open) mark(); }, true);
+/* زيادة وإنقاص، مع التكرار عند استمرار الضغط */
+let hold = 0; const nudge = (b, n) => { const el = $('[data-k]', b.parentNode), k = el.dataset.k, f = FL[k], dir = +b.dataset.st; if (f.t === 'c') { const l = [...f.list].sort((x, y) => x - y), v = +D[k], q = dir > 0 ? l.find(x => +x > v) : l.reverse().find(x => +x < v); if (q) put(k, q); return; } const st = f.step * (n > 25 ? 10 : n > 10 ? 5 : 1); put(k, E.clamp(+(Math.round((D[k] + dir * st) / f.step) * f.step).toFixed(2), f.min, f.max)); };
+const unhold = () => { clearTimeout(hold); hold = 0; };
+document.addEventListener('pointerdown', e => { const b = e.target.closest('[data-st]'); if (!b || e.button) return; let n = 0; const t = () => { nudge(b, n++); hold = setTimeout(t, n === 1 ? 420 : FL[$('[data-k]', b.parentNode).dataset.k].t === 'c' ? 350 : 90); }; t(); });
+['pointerup', 'pointercancel', 'blur'].forEach(x => addEventListener(x, unhold)); document.addEventListener('pointerout', e => { if (e.target.closest('[data-st]')) unhold(); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (b && e.detail === 0) nudge(b, 0); });
 /* جدول: تسلسل على اليمين وتصفية لكل عمود */
 let tid = 0;
 function table(cols, rows) {
@@ -111,10 +143,10 @@ document.addEventListener('change', e => {
   const t = e.target; if (t.dataset.c) { done[t.dataset.c] = t.checked ? 1 : 0; store.set('done', done); prog(); }
   if (t.id === 'preset' && t.value) { load(t.value); const v = t.value; show(1); $('#preset').value = v; }
 });
-function load(k) { Object.assign(D, clean(Presets.make(k))); store.set('design', D); }
+function load(k) { recent = []; inv = {}; Object.assign(D, clean(Presets.make(k))); store.set('design', D); }
 const own = { bi: 'bi', penta: 'penta', wing: 'wing', vtol: 'vtol', tri: 'tri', quad: 'free', hexa: 'hexa', octo: 'octo' };
 function show(keep) {
-  const h = location.hash.slice(1); page = P[h] || h === 'sim-main' ? h : 'home'; listeners = []; prog = () => {}; window.Flight?.stop(); Geo.stop(); Survey.stop(); document.body.style.overflow = '';
+  inv = {}; const h = location.hash.slice(1); page = P[h] || h === 'sim-main' ? h : 'home'; listeners = []; prog = () => {}; window.Flight?.stop(); Geo.stop(); Survey.stop(); document.body.style.overflow = '';
   $('#app').innerHTML = page === 'sim-main' ? Flight.html() : P[page]();
   $$('#nav a').forEach(a => a.getAttribute('href') === '#' + page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); $$('#nav>div').forEach(x => { x.classList.remove('open'); const b = $('button', x); b.setAttribute('aria-expanded', 'false'); b.classList.toggle('on', !!$('[aria-current]', x)); }); $('#hd').classList.remove('menu'); $('#burger').setAttribute('aria-expanded', 'false');
   if (page.startsWith('part-')) { const k = page.slice(5), run = () => { $('#out').innerHTML = Sims.S[k](D, E.calc(D)); }; listeners.push(run); run(); if (k === 'gps') Geo.bind(); }
@@ -126,7 +158,7 @@ function show(keep) {
   if (page === 'build-wiring') { const r = () => { $('#wd').innerHTML = Draw.wiring(D, E.TYPES[D.type].n, E); }; listeners.push(r); r(); }
   if (page === 'build-preflight') $('#clr').onclick = () => { for (const k in done) if (k.startsWith('pre-')) delete done[k]; store.set('done', done); show(1); };
   if (page === 'sim-main') Flight.start();
-  if (!keep) scrollTo(0, 0);
+  mark(1); if (!keep) scrollTo(0, 0);
 }
 /* عزل اتجاه الأرقام مع وحداتها داخل النص العربي، مثل 166 A و52°C */
 const LAT = /[-−]?[A-Za-z0-9][A-Za-z0-9.,×=%°µΩ+\/ –-]*[A-Za-z0-9%°Ω²³]/g;
@@ -154,5 +186,5 @@ function closeFs() { $('.fs')?.classList.remove('fs'); document.body.style.overf
 addEventListener('keydown', e => { if (e.key === 'Escape') { closeFs(); $$('#nav>.open').forEach(x => x.classList.remove('open')); } });
 addEventListener('hashchange', () => show());
 addEventListener('DOMContentLoaded', () => show());
-return { table, get D() { return D; }, field, FL, $, $$, esc, on: f => listeners.push(f), presetSel, FSB, X, band, store };
+return { reveal, get inv() { return inv; }, table, get D() { return D; }, field, FL, $, $$, esc, on: f => listeners.push(f), presetSel, FSB, X, band, store };
 })();

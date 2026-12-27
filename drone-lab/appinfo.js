@@ -1,6 +1,6 @@
 /* التطبيق والإصدار: التثبيت، والتحديث، ورمز QR */
 window.AppInfo = (() => {
-const VERSION = '1.6.0', SITE = 'https://embedded-iot-lab.github.io/drone-lab/', LINK = SITE + 'index.html', NEWS = ['محاكي تشخيص أعطال خطوط نقل الطاقة: 12 حالة على ثلاثة أطوار، مع وضع اختبار', 'كاميرا فوق بنفسجية، وتوزيع الجهد على سلسلة العوازل، ومقاومة الوصلات', 'جدول NETA لفروق الحرارة، ومجموعات بيانات عامة لفحص الخطوط'];
+const VERSION = '1.7.0', SITE = 'https://embedded-iot-lab.github.io/drone-lab/', LINK = SITE + 'index.html', NEWS = ['تلوين قيم التصميم: الأخضر مناسب، والأصفر بتحفظ، والأحمر خطأ، مع السبب والمدى المناسب', 'زر زيادة وزر إنقاص لكل رقم، ومنها رقم المحرك', 'عند رفض التسليح يظهر الحقل المسبب وزر التصحيح'];
 const $ = s => document.querySelector(s), here = location.href.startsWith(SITE), ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let ask = null, apk = null, fresh = '';
