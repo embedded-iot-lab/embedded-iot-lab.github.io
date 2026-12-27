@@ -235,3 +235,5 @@ sign.bin: small network trained for this platform on the German Traffic Sign Rec
 Strike model (inside safety-strike.js), fitted on joint positions computed from the CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu, created with funding from NSF EIA-0196217; BVH conversion by B. Hahne) and on joint positions of the calm clips of the AIRTLab dataset named above. No recording of either is included here.
 
 look.1.bin, look.2.bin: Youtu ReID Baseline (person re-identification), Copyright Tencent Youtu Lab, from the OpenCV Zoo, https://github.com/opencv/opencv_zoo/tree/main/models/person_reid_youtureid, Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0. Changed here: weights stored in 8 bits and input size 96 x 192.
+
+MediaPipe Tasks Vision 1.5.0 (folder face-engine, from the npm package @mediapipe/tasks-vision), Copyright The MediaPipe Authors. Apache License 2.0; licence text in face-engine/LICENSE. The source-map line was removed from vision_bundle.mjs.
