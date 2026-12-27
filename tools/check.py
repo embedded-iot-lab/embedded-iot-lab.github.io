@@ -24,4 +24,8 @@ sw = rd('sw.js'); lst = re.findall(r'"([\w./-]+\.(?:js|mjs|html|json|bin|css|wof
 bad += [f'sw.js: {x} is missing' for x in lst if not os.path.exists(x)]
 bad += [f'sw.js: {f} is not kept for offline use' for f in glob.glob('*.js') + glob.glob('*.html') if f not in lst + ['sw.js', 'index.html']]
 bad += [f'{f}: stray picture' for f in glob.glob('*.png') if f not in ('icon-192.png', 'icon-512.png')]
+# contents of the offline files: an update downloads only what changed. This file is written here, publish it with the rest.
+import json
+new = json.dumps({x: hashlib.sha256(open(x, 'rb').read()).hexdigest()[:16] for x in lst if os.path.exists(x)}, separators=(',', ':'))
+if not os.path.exists('sw-hash.json') or rd('sw-hash.json') != new: open('sw-hash.json', 'w').write(new); print('sw-hash.json written: add it to the commit')
 print('\n'.join(bad) or 'OK'); sys.exit(bool(bad))
