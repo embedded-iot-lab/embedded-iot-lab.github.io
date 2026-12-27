@@ -13,6 +13,7 @@ Third-party components
 11. people-road.bin: YOLOX-tiny, Copyright (c) Megvii Inc. Apache License 2.0. Weights converted to half precision.
 12. clash-b.1.bin: MoViNet-A0 (Kondratyuk et al.), Copyright Google LLC, Apache License 2.0; PyTorch weights and code by Atze00 (MoViNet-pytorch), Copyright (c) 2021, MIT License. Final layer fitted with the Surveillance Camera Fight Dataset (Akti et al., IPTA 2019) and "A dataset for automatic violence detection in videos" (Bianculli et al., Data in Brief 33, 2020, doi:10.1016/j.dib.2020.106587), released for research and educational purposes. Weights converted to half precision.
 13. vault.js: contains @noble/ciphers 2.5.0, Copyright (c) 2022 Paul Miller, Copyright (c) 2016 Thomas Pornin. MIT License.
+14. view-*.webp: pictures of 3D scenes made for this platform. People: Microsoft Rocketbox Avatar Library, Copyright (c) 2020 Microsoft, MIT License. Car: Car Concept, Copyright (c) 2024 Darmstadt Graphics Group GmbH, model and textures by Eric Chadwick, CC BY 4.0, recoloured. Other vehicles: gazebo_models, Copyright 2012 Nathan Koenig, CC BY 3.0, materials changed.
 
 MIT License
 
