@@ -223,3 +223,9 @@ road-net.js: small network trained for this platform on vehicle positions from t
 lane.bin: road area and lane line parts of YOLOP (320 x 320), MIT License, Copyright (c) 2021 Hust Visual Learning Team, https://github.com/hustvl/YOLOP (D. Wu et al., "YOLOP: You Only Look Once for Panoptic Driving Perception"). The MIT License text above applies.
 
 Map, place search and routes (road-map.js): map data (c) OpenStreetMap contributors, Open Database License 1.0, https://www.openstreetmap.org/copyright. Search by Nominatim (OpenStreetMap Foundation) or Photon (komoot). Routes by OSRM on the FOSSGIS server. No copy of the data is included here.
+
+fonts/: IBM Plex Sans Arabic, Copyright (c) IBM Corp. with Reserved Font Name "Plex", SIL Open Font License 1.1, https://github.com/IBM/plex, https://openfontlicense.org
+
+road-scene.js contains three.js r170, MIT License, Copyright (c) 2010-2024 three.js authors, https://github.com/mrdoob/three.js. The MIT License text above applies. The vehicle shapes were made for this platform.
+
+Street shape around the vehicle (road-data.js): map data (c) OpenStreetMap contributors, Open Database License 1.0, fetched after consent from the Overpass server of Private.coffee. No copy of the data is included here.
