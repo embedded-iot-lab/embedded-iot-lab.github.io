@@ -7,7 +7,7 @@ const ver = a => `<ul class="ver">${a.map(k => `<li><em class="${k.lv}">${LV[k.l
 const head = a => { const w = a.some(k => k.lv === 'bad') ? 'bad' : a.some(k => k.lv === 'warn') ? 'warn' : 'ok'; return `<div class="big ${w}" role="status">${{ ok: 'النتيجة: الاختيار مناسب لتصميمك', warn: 'النتيجة: يعمل مع ملاحظات', bad: 'النتيجة: الاختيار غير مناسب، راجع السبب أدناه' }[w]}</div>`; };
 const pick = (c, ...p) => c.checks.filter(k => p.includes(k.part));
 const wrap = (vis, k, chk, extra = '') => head(chk) + `<div class="viz" style="margin-top:14px">${vis}</div>` + kp(k) + extra + ver(chk);
-const op = (d, c) => { const u = clamp(d.thr / 100, 0, 1), V0 = E.voc(d.chem, .9) * d.cells; let V = V0, o; for (let i = 0; i < 30; i++) { o = E.atThrottle(c.m, c.p, u, V); V = .5 * V + .5 * Math.max(V0 * .3, V0 - c.n * o.Ib * c.b.R); } return { ...o, V }; };
+const op = (d, c) => { const u = Math.pow(clamp(d.thr / 100, 0, 1), .8), V0 = E.voc(d.chem, .9) * d.cells; let V = V0, o; for (let i = 0; i < 30; i++) { o = E.atThrottle(c.m, c.p, u, V); V = .5 * V + .5 * Math.max(V0 * .3, V0 - c.n * o.Ib * c.b.R); } return { ...o, V }; };
 const sp = r => r < 1 ? '9999s' : clamp(9000 / r, .18, 3).toFixed(2) + 's';
 const TL = d => d.type === 'wing' || d.type === 'vtol' ? 'زمن الطواف' : 'زمن التحويق';
 /* الجزء العملي للجناح: منحنى المقاومة والدفع المتاح مع السرعة */

@@ -42,17 +42,19 @@ function parseMotor(code) {
   const D = +m[1], H = +m[2];
   return D >= 8 && D <= 90 && H >= 2 && H <= 50 ? { D, H } : null;
 }
+/* معاملات المعايرة على جداول اختبار منشورة */
+const CAL = [3.27, .167, .0266, .1261, .625, .709, .35];
 function motor(d) {
   const p = parseMotor(d.mcode) || { D: 22, H: 7 }, vol = p.D * p.D * p.H, kv = clamp(+d.kv || 1000, 50, 30000);
-  const Kt = 60 / (2 * Math.PI * kv), Km = 2.97e-5 * Math.pow(vol, .82), R = 2.4 * (Kt / Km) ** 2; /* مقاومة مكافئة: الملف + المنظم + فقد الحديد */
+  const Kt = 60 / (2 * Math.PI * kv), Km = 2.97e-5 * Math.pow(vol, .82), R = CAL[0] * Math.pow(vol / 3388, CAL[1]) * (Kt / Km) ** 2; /* مقاومة مكافئة: الملف + المنظم + فقد الحديد */
   const Q0 = .0071 * Math.pow(vol / 3388, .8), I0 = Q0 / Kt;
   const Lmax = 233 * Math.pow(vol / 3388, .7) * Math.pow(clamp(kv / 1750, .05, 1.1), 1.15);
   return { D: p.D, H: p.H, vol, kv, Kt, R, I0, Q0, Lmax, Imax: Math.sqrt(Lmax / R), g: 32 * Math.pow(vol / 3388, .878) };
 }
 function prop(d) {
   const D = d.pd * IN, pd = clamp(d.pp / d.pd, .1, 1.5), B = +d.pb;
-  const Ct = (.055 + .125 * pd) * Math.pow(B / 2, .6);
-  let fm = .62 - .2 * (pd - .45) - .04 * (B - 2);
+  const Ct = (CAL[2] + CAL[3] * pd) * Math.pow(B / 2, CAL[4]);
+  let fm = CAL[5] - CAL[6] * (pd - .45) - .04 * (B - 2);
   if (d.pd < 5) fm *= .8 + .04 * d.pd;
   const Cp = .7979 * Math.pow(Ct, 1.5) / clamp(fm, .3, .75);
   const k = RHO / (4 * Math.PI ** 2);
