@@ -231,3 +231,5 @@ road-scene.js contains three.js r170, MIT License, Copyright (c) 2010-2024 three
 Street shape around the vehicle (road-data.js): map data (c) OpenStreetMap contributors, Open Database License 1.0, fetched after consent from the Overpass server of Private.coffee. No copy of the data is included here.
 
 sign.bin: small network trained for this platform on the German Traffic Sign Recognition Benchmark (GTSRB), J. Stallkamp, M. Schlipsing, J. Salmen, C. Igel, Institut für Neuroinformatik, Ruhr-Universität Bochum, https://benchmark.ini.rub.de/, and on signs drawn for this platform with own shapes and pictograms of Material Design Icons (Pictogrammers, Apache License 2.0; some of them are also shown in road-signs.js), Maki (Mapbox, CC0 1.0) and Temaki (CC0 1.0). The pictures themselves are not included.
+
+Strike model (inside safety-strike.js), fitted on joint positions computed from the CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu, created with funding from NSF EIA-0196217; BVH conversion by B. Hahne) and on joint positions of the calm clips of the AIRTLab dataset named above. No recording of either is included here.
