@@ -6,7 +6,7 @@ let s, c, raf = 0, T, sound = 1, speed = 1, cam = 0, ac, osc, gain, nlog = 0, la
 const inp = { x: 0, y: 0, yaw: 0, up: 0 }, keys = {};
 const MODE = { off: 'المحركات متوقفة', armed: 'مسلّحة على الأرض', takeoff: 'إقلاع', hover: 'تحويق، تحكم يدوي', mission: 'مهمة آلية', rth: 'عودة إلى نقطة الإقلاع', land: 'هبوط', crash: 'تحطم' }, CAM = ['كاميرا متابعة', 'كاميرا من الأعلى', 'كاميرا الطيار الأرضي'];
 const html = () => band('<h1>محاكي الطيران الرئيسي</h1><p style="margin-top:10px">أدخل كل أجزاء طائرتك، راجع نتيجة الفحص، ثم أقلع. الأخطاء هنا لها نتائج: محرك يحترق أو بطارية تنهار أو اصطدام بمبنى. منطقة الطيران نموذج لبغداد القديمة: القشلة وشارع المتنبي وجسر الشهداء والمدرسة المستنصرية.</p>', 'sky') + band(`
-<div class="row" style="justify-content:space-between"><div class="fld" style="flex:1 1 260px;max-width:420px;margin:0">${App.presetSel()}</div><div style="flex:1 1 200px;max-width:320px" class="tyf">${App.field('type')}</div><div class="row"><button class="btn" id="snd" aria-pressed="true">الصوت</button>${App.FSB}</div></div>
+<div class="row" style="justify-content:space-between"><div class="fld" style="flex:1 1 260px;max-width:420px;margin:0">${App.presetSel()}</div><div style="flex:1 1 200px;max-width:320px" class="tyf">${App.field('type')}</div><div class="row"><button class="btn" id="snd" aria-pressed="true">الصوت</button>${App.FSB}</div></div>${Quality.html()}
 <div class="main"><div><div id="flight">${App.X}<div id="view"><div class="hud"><div class="tl" id="h1"></div><div class="tr" id="h2"></div><div id="msg" role="status"></div><div class="stick" id="sL" data-l="الارتفاع والدوران"><i></i></div><div class="stick" id="sR" data-l="الحركة الأفقية"><i></i></div></div></div>
 <div class="cmd">${[['mission', 'رحلة آلية كاملة', 'go'], ['takeoff', 'إقلاع'], ['hover', App.D.type === 'wing' ? 'تحكم يدوي' : 'تحويق'], ['land', 'هبوط'], ['rth', 'عودة إلى نقطة الإقلاع'], ['cut', 'قطع إشارة المرسل'], ['gps', 'قطع إشارة GPS'], ['fail', 'إيقاف محرك', 'danger'], ['reset', 'رحلة جديدة'], ['speed', 'السرعة ×1'], ['cam', CAM[0]]].map(b => `<button class="btn ${b[2] || ''}" data-cmd="${b[0]}">${b[1]}</button>`).join('')}</div></div>
 <div id="gsum" role="status"></div><h2 style="margin-top:24px">خريطة الملاحة GPS</h2><div class="nav2"><div class="viz" id="map"></div><div class="kp" id="nav3" style="margin:0"></div></div><p class="cap" id="hm"></p><h2 style="margin-top:24px">القياسات</h2><div class="kp" id="tel"></div><p class="cap">لوحة المفاتيح: W وS للارتفاع، A وD للدوران، والأسهم للحركة الأفقية. حجم الطائرة مكبّر للعرض.${App.D.type === 'wing' ? ' في الجناح الثابت: اسحب العصا اليمنى إلى الأسفل لإبطاء الطائرة ومشاهدة انهيار الرفع.' : App.D.type === 'vtol' ? ' الرحلة الآلية تنتقل إلى الطيران بالجناح، والتحكم اليدوي يكون بمحركات الرفع.' : ''}</p>
@@ -28,7 +28,7 @@ function scene() {
   const wi = new H.InstancedMesh(new H.BoxGeometry(.05, .05, 1), new H.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .55, depthWrite: false }), 46), wp = Array.from({ length: 46 }, () => [(Math.random() - .5) * 60, Math.random() * 18 - 4, (Math.random() - .5) * 60]); wi.frustumCulled = false; sc.add(wi);
   const cm = new H.PerspectiveCamera(56, 1, .4, 1300); cm.position.set(-5, 4, -9);
   const trail = new H.Line(new H.BufferGeometry(), new H.LineBasicMaterial({ color: 0xff5a1f })); trail.frustumCulled = false; sc.add(trail);
-  T = { r, sc, cm, wi, wp, sun, trail, tp: [], ro: new ResizeObserver(size) }; T.ro.observe(v); model(); size();
+  T = { r, sc, cm, wi, wp, sun, trail, tp: [], ro: new ResizeObserver(size) }; T.ro.observe(v); model(); size(); Quality.init(r, size, sun);
 }
 /* الضباب والغبار حسب مدى الرؤية */
 function haze(sc) { const v = +App.D.vis, c = v >= 5000 ? 0x9fd0e6 : v === 50 ? 0xc9cfd1 : v === 200 ? 0xc99a5b : 0xd9c39a; sc.background.set(c); sc.fog.color.set(c); sc.fog.near = v >= 5000 ? 180 : v * .1; sc.fog.far = v >= 5000 ? 780 : v; }
@@ -97,7 +97,7 @@ function hud() {
   const L = s.log[s.log.length - 1]; $('#msg').textContent = L ? L.x : 'اضغط «رحلة آلية كاملة» أو «إقلاع» للبدء'; $('[data-cmd=cut]').setAttribute('aria-pressed', !!s.cut); $('[data-cmd=cut]').textContent = s.cut ? 'إعادة إشارة المرسل' : 'قطع إشارة المرسل';
 }
 function loop(t) {
-  raf = requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000 || .016); last = t;
+  raf = requestAnimationFrame(loop); const raw = (t - last) / 1000, dt = Math.min(.05, raw || .016); last = t; if (T) Quality.tick(raw);
   const K = (a, b) => (keys[a] ? 1 : 0) - (keys[b] ? 1 : 0), q = { up: inp.up || K('KeyW', 'KeyS'), yaw: inp.yaw || K('KeyD', 'KeyA'), x: inp.x || K('ArrowRight', 'ArrowLeft'), y: inp.y || K('ArrowUp', 'ArrowDown') };
   const n = Math.max(1, Math.ceil(dt * speed / .017)); for (let i = 0; i < n; i++) E.step(s, App.D, c, dt * speed / n, q);
   draw(dt); if (t - hudT > 120) { hudT = t; hud(); }
@@ -120,7 +120,7 @@ function start() {
   last = performance.now(); raf = requestAnimationFrame(loop);
   lib().then(() => { if ($('#view') && !T) scene(); }).catch(() => { const v = $('#view'); if (v) v.insertAdjacentHTML('afterbegin', `<p style="position:absolute;inset:35% 24px auto;text-align:center;color:#15191b;font-weight:600;margin:auto">${window.THREE ? 'هذا المتصفح لا يدعم الرسم ثلاثي الأبعاد (WebGL) أو أنه معطّل. القياسات والخريطة والأوامر تعمل.' : 'تعذّر تحميل المشهد ثلاثي الأبعاد. القياسات والأوامر تعمل، وأعد فتح الصفحة عند توفر الاتصال.'}</p>`); });
 }
-function stop() { cancelAnimationFrame(raf); raf = 0; if (gain) gain.gain.value = 0; if (T) { T.ro.disconnect(); T.sc.traverse(o => { o.geometry?.dispose(); }); T.r.dispose(); T.r.forceContextLoss(); T = null; } }
+function stop() { Quality.drop(); cancelAnimationFrame(raf); raf = 0; if (gain) gain.gain.value = 0; if (T) { T.ro.disconnect(); T.sc.traverse(o => { o.geometry?.dispose(); }); T.r.dispose(); T.r.forceContextLoss(); T = null; } }
 const typing = e => /INPUT|SELECT|TEXTAREA/.test(e.target.tagName);
 addEventListener('keydown', e => { if (!raf || typing(e) || e.ctrlKey || e.metaKey) return; keys[e.code] = 1; if (e.code.startsWith('Arrow') && s.y > .1) e.preventDefault(); }); addEventListener('keyup', e => { delete keys[e.code]; }); addEventListener('blur', () => { for (const k in keys) delete keys[k]; });
 return { html, start, stop, lib, haze, get s() { return s; } };

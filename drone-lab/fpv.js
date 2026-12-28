@@ -26,7 +26,7 @@ const mineOk = () => App.D.type === 'quad' && E.calc(App.D).canHover;
 const opt = (o, v) => o.map(x => `<option value="${x[0]}" ${String(x[0]) === String(v) ? 'selected' : ''}>${x[1]}</option>`).join(''), sel = (k, l, o) => `<div class="fld"><span><label for="v-${k}">${l}</label></span><select id="v-${k}" data-v="${k}">${opt(o, cfg[k])}</select></div>`, rng = (k, l, u, a, b, s) => `<div class="fld"><span><label for="v-${k}">${l}</label><small><bdi id="v-${k}-o">${cfg[k]}</bdi> ${u}</small></span><input type="range" id="v-${k}" data-v="${k}" min="${a}" max="${b}" step="${s}" value="${cfg[k]}"></div>`;
 const html = () => band('<h1>محاكي FPV: التدريب والسباقات</h1><p style="margin-top:12px">تطير هنا بعين الكاميرا فوق بغداد القديمة. ابدأ بالدروس بالترتيب، ثم ادخل السباق. تعمل العصي باللمس، ولوحة المفاتيح، ويد الألعاب، ووحدة التحكم الحقيقية الموصولة بكابل USB.</p>', 'sky') + band(`
 <div class="main"><div><div id="flight">${App.X}<div id="view" class="fpvv"><canvas id="osd" style="position:absolute;inset:0;pointer-events:none"></canvas><div class="hud"><div id="msg" role="status"></div><div class="stick" id="sL" data-l="الخانق والدوران"><i></i></div><div class="stick" id="sR" data-l="الميلان والتقدم"><i></i></div></div></div>
-<div class="cmd">${[['go', 'ابدأ', 'go'], ['demo', 'شاهد الطيار الآلي'], ['cam', 'منظور الطيار'], ['next', 'المهمة التالية'], ['snd', 'الصوت']].map(b => `<button class="btn ${b[2] || ''}" data-f="${b[0]}">${b[1]}</button>`).join('')}${App.FSB}</div></div><div id="goal"></div></div>
+<div class="cmd">${[['go', 'ابدأ', 'go'], ['demo', 'شاهد الطيار الآلي'], ['cam', 'منظور الطيار'], ['next', 'المهمة التالية'], ['snd', 'الصوت']].map(b => `<button class="btn ${b[2] || ''}" data-f="${b[0]}">${b[1]}</button>`).join('')}${App.FSB}</div></div>${Quality.html()}<div id="goal"></div></div>
 <div><h2>المهمة</h2><div class="fld" style="margin-top:10px"><span><label for="v-task">الدرس أو السباق</label></span><select id="v-task" data-v="task"><optgroup label="دروس التدريب">${opt(LS.map((l, i) => [l.id, `${i + 1}. ${l.n}`]), cfg.task)}</optgroup><optgroup label="السباقات">${opt(RC.map(k => [k, `${K.T[k].n} (${K.T[k].lv})`]), cfg.task)}</optgroup></select></div>
 ${sel('sz', 'الطائرة', [...Object.entries(SZ).map(([k, v]) => [k, v.n]), ...(mineOk() ? [['mine', 'تصميمي الحالي']] : [])])}${sel('mode', 'وضع الطيران', [['', 'المقترح للمهمة'], ...Object.entries(MD), ['code', 'الكود الذي كتبته في محاكي الكود']])}
 <details class="g"><summary>السباق والمسار</summary>${sel('gate', 'فتحة البوابة', [[3, '3.0 m للتدريب'], [2.13, '2.13 m للبطولات'], [1.52, '1.52 m، القياس الشائع']])}${sel('line', 'خط السباق', [[1, 'ظاهر'], [0, 'مخفي']])}${sel('ghost', 'منافس في السباق', [['none', 'بدون'], ['slow', 'طيار آلي هادئ'], ['fast', 'طيار آلي سريع']])}</details>
@@ -34,7 +34,7 @@ ${sel('sz', 'الطائرة', [...Object.entries(SZ).map(([k, v]) => [k, v.n]), 
 <details class="g"><summary>البث والمؤثرات</summary>${['vtx', 'wind', 'gust', 'rfi', 'vis', 'dmg', 'aDiv'].map(App.field).join('')}</details>
 <details class="g"><summary>وحدة التحكم</summary><p class="cap" id="gp" role="status" style="margin-top:0"></p><button class="btn" data-f="map">تعريف العصي</button><p class="cap">لوحة المفاتيح: W وS للخانق، A وD للدوران، والأسهم للميلان والتقدم، وR للإعادة.</p></details></div></div>`) + band('<h2>لوحة الإنجاز</h2><div id="brd" style="margin-top:12px"></div>', 'soft');
 /* ===== الحالة ===== */
-let s, d, T, raf = 0, last = 0, acc = 0, tr, gi = 0, lap = 0, t0 = null, laps = [], J = {}, run = 'idle', bt = null, gh = null, prev, msg = '', msgT = 0, cd = 0, link = { q: 1, m: 30, v: 1 }, lt = 0, fsT = 0, best = null, hist = [], ac, osc = [], gain, snd = 1, wiz = null, gpad = null, thr = 0, keys = {}, prog = 0;
+let s, d, T, raf = 0, last = 0, acc = 0, tr, gi = 0, lap = 0, t0 = null, laps = [], J = {}, run = 'idle', bt = null, gh = null, prev, msg = '', msgT = 0, cd = 0, link = { q: 1, m: 30, v: 1 }, lt = 0, fsT = 0, best = null, hist = [], ac, osc = [], gain, snd = 1, wiz = null, gpad = null, thr = 0, keys = {}, prog = 0, fdt = .016;
 const inp = { t: 0, y: 0, r: 0, p: 0 }, tch = { l: null, r: null };
 const say = (x, t = 2.5) => { msg = x; msgT = t; };
 function spawn(gate = -1) {
@@ -45,7 +45,7 @@ function reset() { gi = 0; lap = 0; t0 = null; laps = []; J = {}; prog = 0; cd =
 const input = () => {
   const k = (a, b) => (keys[a] ? 1 : 0) - (keys[b] ? 1 : 0), gp = pad(), m = mode(), spring = m === 'easy', cur = u => { const h = s.P.hov; return u < .5 ? u * 2 * h : h + (u - .5) * 2 * (1 - h); }; let o;
   if (gp) o = { t: spring ? gp.t : gp.rc ? gp.t : cur(gp.t), y: gp.y, r: gp.r, p: gp.p, src: 1 };
-  else { const kb = k('KeyW', 'KeyS'); if (keys.KeyW || keys.KeyS) thr = clamp(thr + kb * .012, 0, 1); const lt = tch.l; o = { t: spring ? .5 + .5 * (lt ? lt[1] : kb) : lt || tch.lt != null ? cur(lt ? (lt[1] + 1) / 2 : tch.lt) : cur(thr), y: lt ? lt[0] : k('KeyD', 'KeyA'), r: tch.r ? tch.r[0] : k('ArrowRight', 'ArrowLeft') * .7, p: tch.r ? tch.r[1] : k('ArrowUp', 'ArrowDown') * .7 }; }
+  else { const kb = k('KeyW', 'KeyS'); if (keys.KeyW || keys.KeyS) thr = clamp(thr + kb * .72 * fdt, 0, 1); const lt = tch.l; o = { t: spring ? .5 + .5 * (lt ? lt[1] : kb) : lt || tch.lt != null ? cur(lt ? (lt[1] + 1) / 2 : tch.lt) : cur(thr), y: lt ? lt[0] : k('KeyD', 'KeyA'), r: tch.r ? tch.r[0] : k('ArrowRight', 'ArrowLeft') * .7, p: tch.r ? tch.r[1] : k('ArrowUp', 'ArrowDown') * .7 }; }
   return o;
 };
 /* وحدة التحكم: الخريطة القياسية لليد، أو تعريف المحاور لوحدات الطيران */
@@ -55,7 +55,7 @@ function pad() {
 }
 const WZ = [['t', 'ارفع عصا الخانق إلى أعلاها'], ['y', 'حرّك عصا الدوران إلى أقصى اليمين'], ['r', 'حرّك عصا الميلان إلى أقصى اليمين'], ['p', 'ادفع عصا التقدم إلى الأمام']];
 function wizard() {
-  if (!wiz) return; pad(); if (!gpad) { $('#gp').textContent = 'افصل وحدة التحكم وأعد توصيلها ثم حرّك أي عصا.'; return; } const a = [...gpad.axes]; if (wiz.w > 0) { wiz.w -= 1 / 60; wiz.z = a; return; }
+  if (!wiz) return; pad(); if (!gpad) { $('#gp').textContent = 'افصل وحدة التحكم وأعد توصيلها ثم حرّك أي عصا.'; return; } const a = [...gpad.axes]; if (wiz.w > 0) { wiz.w -= fdt; wiz.z = a; return; }
   let j = -1, mx = .55; a.forEach((v, i) => { const q = Math.abs(v - wiz.z[i]); if (q > mx && !wiz.used.includes(i)) { mx = q; j = i; } }); const k = WZ[wiz.i]; $('#gp').textContent = `${wiz.i + 1} من 4: ${k[1]}`;
   if (j >= 0) { if (k[0] === 't') wiz.m.rc = Math.abs(wiz.z[j]) > .6 ? 1 : 0; wiz.m[k[0]] = [j, Math.sign(a[j] - wiz.z[j])]; wiz.used.push(j); wiz.i++; wiz.w = 1.4; if (wiz.i > 3) { store.set('axes', { ...store.get('axes', {}), [gpad.id]: wiz.m }); wiz = null; $('#gp').textContent = 'اكتمل تعريف العصي وحُفظ لهذا الجهاز.'; } }
 }
@@ -82,7 +82,7 @@ function sim(dt) {
 function scene() {
   const H = THREE, v = $('#view'), r = new H.WebGLRenderer({ antialias: devicePixelRatio < 2, powerPreference: 'high-performance' }); r.setPixelRatio(Math.min(devicePixelRatio, 1.6)); v.prepend(r.domElement); const sc = new H.Scene(); sc.background = new H.Color(0x9fd0e6); sc.fog = new H.Fog(0x9fd0e6, 180, 780); sc.add(new H.HemisphereLight(0xdff2ff, 0xb59a6a, .68)); const sun = new H.DirectionalLight(0xfff1d6, .6); sun.position.set(-60, 90, -40); sc.add(sun); World.build(H, sc, {});
   const cm = new H.PerspectiveCamera(92, 1, .06, 1300), g = new H.Group(), M = c => new H.MeshLambertMaterial({ color: c }), mk = c => { const q = new H.Group(), b = (w, h, l, x, y, z, m) => { const e = new H.Mesh(new H.BoxGeometry(w, h, l), m); e.position.set(x, y, z); q.add(e); return e; }; b(.05, .035, .15, 0, .02, 0, M(0x23292c)); b(.045, .035, .08, 0, .055, -.01, M(c)); for (const a of [.785, -.785]) b(.016, .006, .25, 0, 0, 0, M(0x23292c)).rotation.y = a; for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const p = new H.Mesh(new H.CircleGeometry(.065, 20), new H.MeshBasicMaterial({ color: c, transparent: true, opacity: .4, side: H.DoubleSide })); p.rotation.x = -Math.PI / 2; p.position.set(x * .088, .02, z * .088); q.add(p); } return q; }; const own = mk(0xff5a1f), gg = mk(0x35aee0); gg.scale.setScalar(2.2); sc.add(own, gg, g);
-  T = { H, r, sc, cm, own, gg, g, M, ro: new ResizeObserver(size) }; T.ro.observe(v); dress(); size();
+  T = { H, r, sc, cm, own, gg, g, M, ro: new ResizeObserver(size) }; T.ro.observe(v); dress(); size(); Quality.init(r, size);
 }
 /* بوابات المهمة وخط السباق والعلامات */
 function dress() {
@@ -99,7 +99,7 @@ function render() {
   if (!T) return; const { H, cm, own } = T, fpv = cfg.cam == 0; hist.push([performance.now(), [...s.p], [...s.q]]); const lag = fpv ? E.VTX[d.vtx].ms : 0; while (hist.length > 2 && performance.now() - hist[1][0] > lag) hist.shift(); const [, p, q] = hist[0], Q = new H.Quaternion(q[1], q[2], q[3], q[0]);
   own.position.set(...s.p); own.quaternion.set(s.q[1], s.q[2], s.q[3], s.q[0]); own.scale.setScalar(cfg.cam == 2 ? 2.5 : 1); own.visible = !fpv; T.gg.visible = !!gh; if (gh) { T.gg.position.set(...gh.s.p); T.gg.quaternion.set(gh.s.q[1], gh.s.q[2], gh.s.q[3], gh.s.q[0]); }
   if (fpv) { cm.position.set(...p).add(new H.Vector3(0, .03, .06).applyQuaternion(Q)); cm.quaternion.copy(Q).multiply(new H.Quaternion().setFromAxisAngle(new H.Vector3(0, 1, 0), Math.PI)).multiply(new H.Quaternion().setFromAxisAngle(new H.Vector3(1, 0, 0), cfg.tilt * RAD)); }
-  else if (cfg.cam == 1) { const h = R.heading(s), t = new H.Vector3(s.p[0] - Math.sin(h) * 1.6, s.p[1] + .65, s.p[2] - Math.cos(h) * 1.6); cm.position.lerp(t, .22); if (cm.position.distanceTo(t) > 8) cm.position.copy(t); cm.up.set(0, 1, 0); cm.lookAt(...s.p); } else { cm.position.set(2, 1.75, 6); cm.lookAt(...s.p); }
+  else if (cfg.cam == 1) { const h = R.heading(s), t = new H.Vector3(s.p[0] - Math.sin(h) * 1.6, s.p[1] + .65, s.p[2] - Math.cos(h) * 1.6); cm.position.lerp(t, 1 - Math.exp(-fdt * 15)); if (cm.position.distanceTo(t) > 8) cm.position.copy(t); cm.up.set(0, 1, 0); cm.lookAt(...s.p); } else { cm.position.set(2, 1.75, 6); cm.lookAt(...s.p); }
   if (T.ln) T.ln.visible = cfg.line == 1; T.mk?.forEach((e, i) => { const on = les()?.mk.length < 2 || i === (J.i || 0); e.material.color.set(on ? 0x33ff7a : 0xff5a1f); e.userData.p.visible = on && les().mk.length > 1; }); Flight.haze(T.sc); T.r.render(T.sc, cm); osd();
 }
 /* الشاشة فوق الصورة */
@@ -120,7 +120,7 @@ function osd() {
 function audio() { if (ac || !snd) return; try { ac = new (window.AudioContext || webkitAudioContext)(); gain = ac.createGain(); gain.gain.value = 0; const lp = ac.createBiquadFilter(); lp.frequency.value = 1500; lp.connect(gain).connect(ac.destination); osc = [0, 1, 2, 3].map(() => { const o = ac.createOscillator(); o.type = 'sawtooth'; o.connect(lp); o.start(); return o; }); } catch { ac = null; } }
 function beep(f, t) { if (!ac || !snd) return; const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(.12, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + t); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + t); }
 function loop(t) {
-  raf = requestAnimationFrame(loop); const dt = Math.min(.1, (t - last) / 1000 || .016); last = t; if (msgT > 0 && (msgT -= dt) <= 0) msg = ''; if (wiz) wizard(); sim(dt); render();
+  raf = requestAnimationFrame(loop); const raw = (t - last) / 1000, dt = Math.min(.1, raw || .016); last = t; fdt = dt; if (T) Quality.tick(raw); if (msgT > 0 && (msgT -= dt) <= 0) msg = ''; if (wiz) wizard(); sim(dt); render();
   if (ac && gain) { gain.gain.setTargetAtTime(snd && run === 'fly' && !s.crash ? .022 : 0, ac.currentTime, .05); osc.forEach((o, i) => o.frequency.setTargetAtTime(clamp(s.mo[i] / 6.28 * d.pb, 30, 1600), ac.currentTime, .03)); }
 }
 function go(demo) {
@@ -141,7 +141,7 @@ function start() {
   Flight.lib().then(() => { if ($('.fpvv') && !T) scene(); }).catch(() => { cancelAnimationFrame(raf); raf = 0; $('#msg').textContent = window.THREE ? 'هذا المتصفح لا يدعم الرسم ثلاثي الأبعاد (WebGL)، وهو شرط لمحاكي FPV.' : 'تعذّر تحميل المشهد. أعد فتح الصفحة عند توفر الاتصال.'; });
 }
 const free = () => { if (T) { T.ro.disconnect(); T.sc.traverse(o => o.geometry?.dispose()); T.r.dispose(); T.r.forceContextLoss(); T = null; } };
-function stop() { cancelAnimationFrame(raf); raf = 0; wiz = null; if (gain) gain.gain.value = 0; free(); }
+function stop() { Quality.drop(); cancelAnimationFrame(raf); raf = 0; wiz = null; if (gain) gain.gain.value = 0; free(); }
 addEventListener('gamepadconnected', e => { const g = $('#gp'); if (g) g.textContent = `اتصلت: ${e.gamepad.id.slice(0, 48)}${e.gamepad.mapping === 'standard' ? '' : '. اضغط «تعريف العصي»'}`; });
 addEventListener('keydown', e => { if (!raf || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.ctrlKey || e.metaKey) return; if (e.code === 'KeyR' && !e.repeat) return go(); keys[e.code] = 1; if (e.code.startsWith('Arrow') && run === 'fly') e.preventDefault(); }); addEventListener('keyup', e => { delete keys[e.code]; }); addEventListener('blur', () => { keys = {}; });
 
