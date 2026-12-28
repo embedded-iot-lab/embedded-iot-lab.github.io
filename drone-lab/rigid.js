@@ -36,6 +36,9 @@ function step(s, cmd, dt, hit) {
     const Im = P.kq * w * w / P.c.m.Kt * (1 - .5 * Math.max(0, J)) + P.c.m.I0; Ib += Im * u * (w > 5 ? 1 : 0);
   }
   s.I = Ib + .6; s.mah += s.I * dt / 3.6; s.soc = Math.max(0, 1 - s.mah / d.mah); s.T = F; if (s.soc <= 0) { s.dead = 1; }
+  /* الحلقة الدوامية: الهبوط العمودي بسرعة قريبة من سرعة الهواء المستحثة يدخل المراوح في هوائها، فيهبط الدفع وتهتز الطائرة */
+  const vh = Math.sqrt(Math.max(.01, F / 4) / (2 * E.RHO * Math.PI * P.R * P.R)), kv = -rb[1] / vh, vs = s.p[1] < 1 ? 0 : clamp(Math.min((kv - .4) / .5, (1.9 - kv) / .5), 0, 1) * clamp(1.25 - lat / vh, 0, 1); s.vrs = vs;
+  if (vs) { F = 0; const q = Math.exp(-dt / .045), z = Math.sqrt(1 - q * q); s.bf ||= [0, 0, 0, 0]; for (let i = 0; i < 4; i++) { s.bf[i] = s.bf[i] * q + rnd(s) * 3.4 * z; T[i] *= 1 - vs * (.3 + .2 * clamp(s.bf[i], -2, 2)); F += T[i]; } }
   /* العزوم */
   const a = P.a, kq = P.kq / P.kt, vib = E.vibe(d, (s.mo[0] + s.mo[1] + s.mo[2] + s.mo[3]) / 4 * 9.55); s.vib = vib;
   const roll = a * (T[2] + T[3] - T[0] - T[1]), pit = a * (T[1] + T[3] - T[0] - T[2]) + .02 * F * P.R * clamp(rb[2] / 10, -2, 2), yaw = kq * (T[1] + T[2] - T[0] - T[3]);
@@ -56,8 +59,10 @@ function step(s, cmd, dt, hit) {
 }
 /* المتحكم: يحوّل خطأ معدل الدوران إلى فرق بين المحركات، مع معايرة تلقائية حسب عزم القصور */
 function gains(P) { const g = P.a * 4 * P.Tm * 2 * Math.max(.25, P.hov) / P.Ix, bw = clamp(.55 / P.tau, 9, 26); return { kp: bw / g, ki: bw * 5 / g, kd: bw * .012 / g, ky: Math.min(.16, 7 / (P.kq / P.kt * 2.2 * 4 * P.Tm * 2 * Math.max(.25, P.hov) / P.Iy)) }; }
+/* مضاعفات المستخدم فوق القيم المحسوبة تلقائيًا */
+const tune = (g, t) => t ? { kp: g.kp * t.p, ki: g.ki * t.i, kd: g.kd * t.d, ky: g.ky } : g;
 function rateCtl(s, sp, thr, dt) {
-  const g = s.gn ||= gains(s.P), r = rates(s), o = [0, 0, 0];
+  const g = s.gn ||= tune(gains(s.P), s.tn), r = rates(s), o = [0, 0, 0];
   for (let i = 0; i < 3; i++) { const e = (sp[i] - r[i]) * RAD; if (s.gnd && thr < .12) s.it[i] = 0; else s.it[i] = clamp(s.it[i] + e * dt, -.6, .6); const df = (r[i] - s.pr[i]) * RAD / dt; s.pr[i] = r[i]; s.fl[i] += (df - s.fl[i]) * Math.min(1, dt * 500); o[i] = i < 2 ? g.kp * e + g.ki * s.it[i] - g.kd * s.fl[i] : g.ky * e + g.ky * 2 * s.it[i]; o[i] = clamp(o[i], -.45, .45); }
   let m = [thr - o[0] - o[1] - o[2], thr - o[0] + o[1] + o[2], thr + o[0] - o[1] + o[2], thr + o[0] + o[1] - o[2]];
   /* خلاط مع حفظ فرق العزم عند بلوغ الحد (Airmode) */
@@ -73,7 +78,7 @@ function pilot(s, st, mode, rt, dt, maxA = 45) {
     sp = [clamp((st.r * maxA - an[0]) * 7, -500, 500), clamp((-st.p * maxA - an[1]) * 7, -500, 500), actual(st.y, rt.y) * (mode === 'easy' ? .35 : .6)];
     if (mode === 'easy') { const cl = Math.abs(st.t - .5) < .06 ? 0 : (st.t - .5) * 2; if (s.gnd && cl <= 0) { thr = 0; s.ah = null; s.vi = 0; } else { if (cl) s.ah = null; else s.ah ??= s.p[1]; const vt = cl ? cl * 5 : clamp((s.ah - s.p[1]) * 1.6, -3, 3), e = vt - s.v[1]; s.vi = clamp((s.vi || 0) + e * dt * .12, -.3, .4); const tl = Math.max(.45, Math.cos(an[0] * RAD) * Math.cos(an[1] * RAD)); thr = clamp((s.P.hov + s.vi + e * .11) / Math.sqrt(tl), 0, .92); } }
   }
-  if (s.dead) thr = 0; return rateCtl(s, sp, thr, dt);
+  s.sp = sp; if (s.dead) thr = 0; return rateCtl(s, sp, thr, dt);
 }
 root.Rigid = { make, step, pilot, rateCtl, rates, angles, heading, rot, inv, mul, yawQ, actual, params, gains };
 })(typeof window !== 'undefined' ? window : globalThis);

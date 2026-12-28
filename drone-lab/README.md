@@ -13,6 +13,7 @@ An Arabic learning site for civil drones, with theory, a test bench for every pa
 | env.js | محاكي المؤثرات والتشويش |
 | rigid.js و race.js و fpv.js | فيزياء FPV والسباقات والتدريب والبناء |
 | cvm.js و fcsim.js و code.js | محاكي كود متحكم الطيران |
+| plan.js و bbox.js و quality.js | مخطط المهمة الجوية، وتحليل الصندوق الأسود، وجودة العرض |
 | geo.js | GPS الحقيقي للجهاز وخريطة الملاحة |
 | app.js و flight.js | الصفحات والمحاكي الرئيسي |
 | sw.js | العمل دون اتصال، ويُغيَّر رقم إصداره مع كل تحديث |

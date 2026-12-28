@@ -310,6 +310,7 @@ function gustAt(s, d, dt) {
   s.g1 = (s.g1 || 0) * k + rn() * sg * q; s.g2 = (s.g2 || 0) * k + rn() * sg * .8 * q; s.g3 = (s.g3 || 0) * k + rn() * sg * .35 * q;
   const a = (-48 - (d.wdir ?? 315)) * Math.PI / 180, S = Math.sin(a), C = Math.cos(a), u = v + s.g1; return [u * S + s.g2 * C, s.y > .3 ? s.g3 : 0, u * C - s.g2 * S];
 }
+let PLAN = null; const setPlan = p => { PLAN = p && p.w.length ? p : null; };
 const WPW = [[70, -140], [135, 30], [90, 185], [0, 215]];
 function stepWing(s, d, c, dt, inp, nav, wx, wz) {
   const m = c.g / 1000, W = c.W, g = c.wing, V0 = voc(d.chem, s.soc) * d.cells, Vb = s.V || V0, vt = d.type === 'vtol', dist = Math.hypot(s.x, s.z);
@@ -396,7 +397,9 @@ function step(s, d, c, dt, inp) {
       if (s.stuck > 5) { s.mode = 'off'; say(s, 'bad', `لم تقلع: الدفع الكلي ${f0(c.full.T * c.n / G * 1000)} g أقل من المطلوب لوزن ${f0(c.g)} g`); return; }
       if (s.y > HT - .4) { s.mode = s.next; say(s, 'ok', s.next === 'mission' ? 'بدأت المهمة الآلية' : 'وصلت 10 m، تحويق'); } break;
     case 'hover': { const i = s.margin < 0 ? { yaw: 0, up: 0, x: 0, y: 0 } : inp; s.yaw -= i.yaw * 1.8 * dt; const S = Math.sin(s.yaw), C = Math.cos(s.yaw); tx = (S * i.y - C * i.x) * 12; tz = (C * i.y + S * i.x) * 12; ty = i.up * 4; if (!nav || i.x || i.y) s.hp = null; else { s.hp ??= [s.x, s.z]; const hx = s.hp[0] - px, hz = s.hp[1] - pz, e = Math.hypot(hx, hz), k = Math.min(1, 8 / Math.max(e * .9, .01)) * .9; tx = hx * k; tz = hz * k; } if (s.y < .05 && i.up <= 0 && s.vy <= 0) idle = true; break; }
-    case 'mission': { const w = WPS[s.wp], e = go(w[0], w[2], 10); ty = clamp((w[1] - s.y), -2, 3); if (e < 2.5 && Math.abs(w[1] - s.y) < 2) { s.wp++; say(s, 'ok', `نقطة المسار ${s.wp} من ${WPS.length}`); if (s.wp >= WPS.length) command(s, d, c, 'rth'); } break; }
+    case 'mission': { const Q = PLAN ? PLAN.w : WPS, w = Q[s.wp], dy = w[1] - s.y, e0 = Math.hypot(w[0] - s.x, w[2] - s.z), sp = PLAN ? Math.min(w[4], Math.max(1, e0 / Math.max(.2, Math.abs(dy) / (dy > 0 ? 2.6 : 1.8)))) : 10, e = go(w[0], w[2], sp); ty = PLAN ? clamp(dy / Math.max(.6, e0 / Math.max(1, sp)) , -2, 3) : clamp(dy, -2, 3);
+      if (PLAN && (dist > PLAN.r || s.y > PLAN.top)) { say(s, 'warn', `تجاوزت الطائرة السياج الجغرافي (${dist > PLAN.r ? `${f0(PLAN.r)} m أفقيًا` : `${f0(PLAN.top)} m ارتفاعًا`})، عودة آلية`); command(s, d, c, 'rth'); break; }
+      if (e < 2.5 && Math.abs(dy) < 2 && (s.wt = (s.wt || 0) + dt) >= (PLAN ? w[3] : 0)) { s.wt = 0; s.wp++; say(s, 'ok', `نقطة المسار ${s.wp} من ${Q.length}`); if (s.wp >= Q.length) command(s, d, c, 'rth'); } break; }
     case 'rth': if (s.ph === 'climb') { ty = clamp((d.rth - s.y) * 1.2 + .3, 0, 3.5); if (s.y >= d.rth - .5 || dist < 5 || s.y > d.rth) { s.ph = 'back'; s.ra = s.y; say(s, 'ok', 'بلغت ارتفاع العودة، تتجه إلى نقطة الإقلاع'); } }
       else { const e = go(s.hx || 0, s.hz || 0, 11); ty = clamp(s.ra - s.y, -2, 2); if (e < 1) { s.mode = 'land'; s.home = 1; say(s, 'ok', 'فوق نقطة الإقلاع، بدء الهبوط'); } } break;
     case 'land': if (s.home && nav) go(s.hx || 0, s.hz || 0, 3); ty = s.y > 6 ? -2.5 : s.y > 2 ? -1.2 : -.5; break;
@@ -445,5 +448,5 @@ function step(s, d, c, dt, inp) {
     if (s.mode === 'land') { s.mode = 'off'; s.vx = s.vz = 0; s.ax = s.az = 0; s.home = 0; s.fs = ''; s.done = 1; say(s, 'ok', `هبوط سليم على بعد ${f2(Math.hypot(s.x, s.z))} m من نقطة الإقلاع، المستهلك ${f0(s.mah)} mAh`); }
   }
 }
-root.Engine = { WPW, GMOD, navOk, wingGeo, windThrottle, windThrust, G, TYPES, MATS, CHEM, RADIO, ENV, FC, VTX, GPSC, ESCP, AWG, CONN, WPS, hold, windMax, vibe, inWind, dragA, gustAt, TILT, get RHO() { return RHO; }, get AMB() { return AMB; }, clamp, parseMotor, motor, prop, battery, atThrottle, atThrust, voc, calc, wire, pid, link, gpsInfo, newFlight, command, step, f0, f1, f2 };
+root.Engine = { WPW, GMOD, navOk, wingGeo, windThrottle, windThrust, G, TYPES, MATS, CHEM, RADIO, ENV, FC, VTX, GPSC, ESCP, AWG, CONN, WPS, setPlan, get plan() { return PLAN; }, hold, windMax, vibe, inWind, dragA, gustAt, TILT, get RHO() { return RHO; }, get AMB() { return AMB; }, clamp, parseMotor, motor, prop, battery, atThrottle, atThrust, voc, calc, wire, pid, link, gpsInfo, newFlight, command, step, f0, f1, f2 };
 })(typeof window !== 'undefined' ? window : globalThis);
