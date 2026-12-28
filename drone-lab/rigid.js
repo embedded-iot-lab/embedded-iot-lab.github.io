@@ -63,8 +63,11 @@ function gains(P) { const g = P.a * 4 * P.Tm * 2 * Math.max(.25, P.hov) / P.Ix, 
 const tune = (g, t) => t ? { kp: g.kp * t.p, ki: g.ki * t.i, kd: g.kd * t.d, ky: g.ky } : g;
 function rateCtl(s, sp, thr, dt) {
   const g = s.gn ||= tune(gains(s.P), s.tn), r = rates(s), o = [0, 0, 0];
+  /* قراءة الجايروسكوب بعد المرشحات: متأخرة، وفيها ما تبقى من الضوضاء */
+  const nf = s.nf; if (nf) { s.mr ||= [...r]; const k = 1 - Math.exp(-dt / Math.max(nf.tau, 1e-4)); for (let i = 0; i < 3; i++) r[i] = s.mr[i] += (r[i] - s.mr[i]) * k; }
   for (let i = 0; i < 3; i++) { const e = (sp[i] - r[i]) * RAD; if (s.gnd && thr < .12) s.it[i] = 0; else s.it[i] = clamp(s.it[i] + e * dt, -.6, .6); const df = (r[i] - s.pr[i]) * RAD / dt; s.pr[i] = r[i]; s.fl[i] += (df - s.fl[i]) * Math.min(1, dt * 500); o[i] = i < 2 ? g.kp * e + g.ki * s.it[i] - g.kd * s.fl[i] : g.ky * e + g.ky * 2 * s.it[i]; o[i] = clamp(o[i], -.45, .45); }
   let m = [thr - o[0] - o[1] - o[2], thr - o[0] + o[1] + o[2], thr + o[0] - o[1] + o[2], thr + o[0] + o[1] - o[2]];
+  if (nf) m = m.map(x => x + rnd(s) * nf.jit * 3.46);
   /* خلاط مع حفظ فرق العزم عند بلوغ الحد (Airmode) */
   const hi = Math.max(...m), lo = Math.min(...m), sh = hi > 1 ? 1 - hi : lo < .04 ? .04 - lo : 0; return m.map(x => clamp(x + sh, .04, 1));
 }
