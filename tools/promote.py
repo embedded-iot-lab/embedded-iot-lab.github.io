@@ -4,7 +4,7 @@ beta/ is where every change is made and published first. The root of the reposit
 Only the owner decides when beta/ becomes stable."""
 import hashlib, json, os, re, shutil, subprocess, sys
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-KEEP = {'beta', 'tools', 'drone-lab', '.git', '.github', '.gitignore', '.nojekyll', 'README.md', 'LICENSE.txt', 'THIRD-PARTY.txt'}
+KEEP = {'beta', 'tools', 'drone-lab', 'maps', '.git', '.github', '.gitignore', '.nojekyll', 'README.md', 'LICENSE.txt', 'THIRD-PARTY.txt'}
 if subprocess.run([sys.executable, 'tools/check.py', 'beta']).returncode: sys.exit('beta/ has faults: nothing was moved')
 gone = [x for x in os.listdir('.') if x not in KEEP and not os.path.exists('beta/' + x)]
 for x in gone: shutil.rmtree(x) if os.path.isdir(x) else os.remove(x)

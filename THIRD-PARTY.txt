@@ -263,3 +263,9 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+
+Street maps of towns (folder maps/)
+Map data (c) OpenStreetMap contributors, taken from the Geofabrik extract of Iraq, 28 December 2026.
+Licence: Open Database License (ODbL) 1.0, https://www.openstreetmap.org/copyright
+The files in maps/ are a derived database and are available under the same licence.
