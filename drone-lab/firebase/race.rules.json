@@ -1,0 +1,56 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "races": {
+      "$c": {
+        ".read": "auth != null",
+        ".write": "auth != null && data.exists() && !newData.exists() && (data.child('meta/host').val() === auth.uid || data.child('meta/at').val() < now - 21600000)",
+        "meta": {
+          ".write": "auth != null && newData.exists() && $c.matches(/^[A-HJ-NP-Z2-9]{6}$/) && newData.child('host').val() === auth.uid && (!data.exists() || data.child('host').val() === auth.uid)",
+          ".validate": "newData.hasChildren(['host', 'at', 'k', 'start', 'task', 'laps', 'sz', 'gate', 'wind'])",
+          "host": { ".validate": "newData.val() === auth.uid" },
+          "at": { ".validate": "newData.isNumber() && (data.exists() ? newData.val() === data.val() : (newData.val() <= now && newData.val() > now - 10000))" },
+          "k": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() < 100000 && (!data.exists() || newData.val() >= data.val())" },
+          "start": { ".validate": "newData.isNumber() && (newData.val() === 0 || newData.val() === data.val() || (newData.val() > now + 2000 && newData.val() < now + 30000))" },
+          "task": { ".validate": "newData.isString() && newData.val().matches(/^(garden|street|river|tower|own)$/)" },
+          "tr": { ".validate": "newData.isString() && newData.val().length <= 6000 && newData.val().matches(/^(T1\\.[A-Za-z0-9_-]+)?$/)" },
+          "laps": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5" },
+          "sz": { ".validate": "newData.isString() && newData.val().matches(/^(free|mini|long)$/)" },
+          "gate": { ".validate": "newData.isNumber() && newData.val() >= 1.5 && newData.val() <= 3" },
+          "wind": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 6" },
+          "$o": { ".validate": false }
+        },
+        "p": {
+          "$u": {
+            ".write": "auth != null && ((auth.uid === $u && (!newData.exists() || root.child('races').child($c).child('meta').exists())) || (!newData.exists() && root.child('races').child($c).child('meta/host').val() === auth.uid))",
+            ".validate": "newData.hasChildren(['n', 'w', 't'])",
+            "n": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40" },
+            "w": { ".validate": "newData.val() === 0 || newData.val() === 1" },
+            "t": { ".validate": "newData.isNumber() && newData.val() <= now" },
+            "$o": { ".validate": false }
+          }
+        },
+        "x": {
+          ".write": "auth != null && !newData.exists() && root.child('races').child($c).child('meta/host').val() === auth.uid",
+          "$u": {
+            ".write": "auth != null && auth.uid === $u && (!newData.exists() || root.child('races').child($c).child('p').child($u).exists())",
+            ".validate": "newData.isString() && newData.val().length === 20"
+          }
+        },
+        "r": {
+          ".write": "auth != null && !newData.exists() && root.child('races').child($c).child('meta/host').val() === auth.uid",
+          "$u": {
+            ".write": "auth != null && auth.uid === $u && newData.exists() && root.child('races').child($c).child('p').child($u).exists() && (!data.exists() || data.child('k').val() !== newData.child('k').val())",
+            ".validate": "newData.hasChildren(['k', 't', 'b'])",
+            "k": { ".validate": "newData.val() === root.child('races').child($c).child('meta/k').val()" },
+            "t": { ".validate": "newData.isNumber() && newData.val() >= 5 && root.child('races').child($c).child('meta/start').val() > 0 && newData.val() * 1000 <= now - root.child('races').child($c).child('meta/start').val() + 1500 && newData.val() * 1000 >= now - root.child('races').child($c).child('meta/start').val() - 15000" },
+            "b": { ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 3600" },
+            "$o": { ".validate": false }
+          }
+        },
+        "$o": { ".validate": false }
+      }
+    }
+  }
+}

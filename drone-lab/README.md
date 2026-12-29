@@ -24,3 +24,6 @@ An Arabic learning site for civil drones, with theory, a test bench for every pa
 جميع الحقوق محفوظة، راجع LICENSE.txt.
 
 - محاكي ضوضاء الجايروسكوب والمرشحات الرقمية: خريطة الاهتزاز، وقياس التأخير، وتدريب على تشخيص الأعطال (`#sim-noise`).
+- السباق الجماعي المباشر (`#sim-race`): `net.js`، وعنوان القاعدة في `racecfg.js`، وقواعد الحماية في `firebase/race.rules.json`.
+- محاكي ورشة الفحص والإصلاح (`#sim-bench`): 14 عطل تجميع، والحالة نفسها لكل رقم.
+- مسار التعلم والتقييم (`#guide-path`): وحدات، واختبار، وتقرير للطباعة.
