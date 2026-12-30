@@ -1,6 +1,6 @@
 /* المحاكي الرئيسي: مشهد ثلاثي الأبعاد وتحكم وقياسات. الفيزياء في engine.js */
 window.Flight = (() => {
-const E = Engine, { f0, f1, f2, clamp } = E, { $, $$, band } = App, THREE_URL = 'vendor/three.min.js';
+const E = Engine, { f0, f1, f2, clamp } = E, { $, $$, band } = App, THREE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
 const GR = [['الهيكل والحمولة', ['span', 'chord', 'wb', 'mat', 'armW', 'armT', 'payload']], ['المحرك والمروحة', ['mcode', 'kv', 'pd', 'pp', 'pb']], ['البطارية ومنظم السرعة', ['cells', 'mah', 'c', 'chem', 'escA', 'escP', 'awg', 'conn']], ['متحكم الطيران ومنفذ USB', ['fc', 'usb', 'cable', 'usbOn']], ['وحدة GPS والملاحة', ['gps', 'gmod', 'sky', 'gpsReq']], ['المرسل والمستقبل', [ 'tx', 'rx', 'txmw', 'env']], ['الكاميرا والبث', ['vtx']]];
 let s, c, raf = 0, T, sound = 1, speed = 1, cam = 0, ac, osc, gain, nlog = 0, last = 0, libP;
 const inp = { x: 0, y: 0, yaw: 0, up: 0 }, keys = {};

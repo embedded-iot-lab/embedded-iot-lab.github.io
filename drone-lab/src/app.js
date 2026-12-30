@@ -159,7 +159,7 @@ function buildSteps() {
 let prog = () => {}, page = '';
 document.addEventListener('change', e => {
   const t = e.target; if (t.dataset.c) { done[t.dataset.c] = t.checked ? 1 : 0; store.set('done', done); prog(); }
-  if (t.id === 'preset' && t.value) { load(t.value); const v = t.value; show(1); $('#preset').value = v; }
+  if (t.id === 'preset' && t.value) { load(t.value); const v = t.value; show(1); $('#preset').value = v; $('#preset').focus({ preventScroll: true }); }
 });
 function load(k) { recent = []; inv = {}; Object.assign(D, clean(Presets.make(k))); store.set('design', D); }
 const own = { bi: 'bi', penta: 'penta', wing: 'wing', vtol: 'vtol', tri: 'tri', quad: 'free', hexa: 'hexa', octo: 'octo' };
@@ -194,20 +194,25 @@ function show(keep) {
   if (page === 'sim-main') Flight.start();
   mark(1); if (!keep) scrollTo(0, 0);
 }
+/* تسلسل العناوين لقارئ الشاشة: لا يقفز مستوى عنوان أكثر من درجة واحدة */
+function levels() { let p = 0; $$('#app h1,#app h2,#app h3').forEach(h => { if (h.closest('[hidden]')) return; const t = +h.tagName[1], l = Math.min(t, p + 1); p = l; if (l !== t) h.setAttribute('aria-level', l); else h.removeAttribute('aria-level'); }); }
+/* عند الانتقال إلى صفحة ينتقل التركيز إلى عنوانها ويتغير عنوان التبويب */
+const TT = document.title; function arrive(f) { const h = $('#app h1'); if (!h) return; document.title = page === 'home' ? TT : h.textContent.trim() + ' | ' + TT; if (f) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
 /* عزل اتجاه الأرقام مع وحداتها داخل النص العربي، مثل 166 A و52°C */
 const LAT = /[-−]?[A-Za-z0-9][A-Za-z0-9.,×=%°µΩ+\/ –-]*[A-Za-z0-9%°Ω²³]/g;
 function isolate(root) {
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
   while (n = w.nextNode()) { const v = n.nodeValue; if (/\d/.test(v) && !v.includes('\u2066')) n.nodeValue = v.replace(LAT, m => /\d/.test(m) && /[^\d.,]/.test(m) ? '\u2066' + m + '\u2069' : m); }
 }
-const isoObs = new MutationObserver(l => { for (const m of l) for (const n of m.addedNodes) n.nodeType === 1 ? isolate(n) : isolate(m.target); }); isoObs.observe($('#app'), { childList: true, subtree: true });
+const isoObs = new MutationObserver(l => { for (const m of l) for (const n of m.addedNodes) n.nodeType === 1 ? (isolate(n), n.matches('h1,h2,h3') || n.querySelector('h1,h2,h3') ? levels() : 0) : isolate(m.target); }); isoObs.observe($('#app'), { childList: true, subtree: true });
 /* القائمة */
 $('#nav').innerHTML = `<a href="#home">الرئيسية</a>` + MENU.map((m, i) => `<div><button aria-expanded="false" aria-controls="m${i}">${m.l}</button><div class="sub" id="m${i}">${m.s.map((s, j) => `<a href="#${s[0]}"><i>${j + 1}</i>${s[1]}</a>`).join('')}</div></div>`).join('');
 document.addEventListener('click', e => {
   const t = e.target.closest('button,a'); const inNav = e.target.closest('#nav>div');
-  $$('#nav>div').forEach(x => { if (x !== inNav) { x.classList.remove('open'); $('button', x).setAttribute('aria-expanded', 'false'); } });
+  shut(inNav);
   if (!t) return;
   if (inNav && t.matches('#nav>div>button')) t.setAttribute('aria-expanded', inNav.classList.toggle('open'));
+  if (t.id === 'skip') arrive(1);
   if (t.id === 'burger') t.setAttribute('aria-expanded', $('#hd').classList.toggle('menu'));
   if (t.dataset.j && t.tagName === 'BUTTON') $('#' + t.dataset.j).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
   if (t.dataset.j && t.tagName === 'A') addEventListener('hashchange', () => setTimeout(() => $('#simbox')?.scrollIntoView()), { once: true });
@@ -216,9 +221,11 @@ document.addEventListener('click', e => {
   if (t.dataset.fs != null) { (t.closest('#simbox') || $('#flight')).classList.add('fs'); document.body.style.overflow = 'hidden'; dispatchEvent(new Event('resize')); $('.fs>.x').focus(); }
   if (t.dataset.x != null) closeFs();
 });
-function closeFs() { $('.fs')?.classList.remove('fs'); document.body.style.overflow = ''; dispatchEvent(new Event('resize')); }
-addEventListener('keydown', e => { if (e.key === 'Escape') { closeFs(); $$('#nav>.open').forEach(x => x.classList.remove('open')); } });
-addEventListener('hashchange', () => show());
-addEventListener('DOMContentLoaded', () => show());
+function closeFs() { const f = $('.fs'); if (!f) return; f.classList.remove('fs'); $('[data-fs]', f)?.focus({ preventScroll: true }); document.body.style.overflow = ''; dispatchEvent(new Event('resize')); }
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; closeFs(); const o = $('#nav>.open'); if (o) { const b = $('button', o); shut(); b.focus(); } else if ($('#hd').classList.contains('menu')) { $('#hd').classList.remove('menu'); $('#burger').setAttribute('aria-expanded', 'false'); $('#burger').focus(); } });
+const shut = k => $$('#nav>div').forEach(x => { if (x !== k) { x.classList.remove('open'); $('button', x).setAttribute('aria-expanded', 'false'); } });
+$('#nav').addEventListener('focusout', e => { if (e.relatedTarget && !e.relatedTarget.closest('#nav>.open')) shut(); });
+addEventListener('hashchange', () => { show(); arrive(1); });
+addEventListener('DOMContentLoaded', () => { show(); arrive(); });
 return { show, reveal, put, get inv() { return inv; }, table, get D() { return D; }, field, FL, $, $$, esc, on: f => listeners.push(f), presetSel, FSB, X, band, store };
 })();
