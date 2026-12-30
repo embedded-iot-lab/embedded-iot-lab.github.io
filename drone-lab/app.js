@@ -103,7 +103,7 @@ const MENU = [
   { l: 'الأجزاء والمكونات', s: partIds.map(k => ['part-' + k, C.parts[k].n]) },
   { l: 'بناء الطائرة', s: [['build-steps', 'خطوات البناء حسب النوع'], ['build-fpv', 'بناء طائرة FPV السريعة'], ['build-wiring', 'مخطط التوصيل الكهربائي'], ['build-preflight', 'قائمة فحص ما قبل الطيران']] },
   { l: 'المحاكيات', s: [['sim-main', 'محاكي الطيران الرئيسي'], ['sim-fpv', 'محاكي FPV: التدريب والسباقات'], ['sim-plan', 'مخطط المهمة الجوية'], ...(window.RACE_DB ? [['sim-race', 'السباق الجماعي المباشر']] : []), ['sim-track', 'محرر مضامير السباق'], ['sim-env', 'محاكي المؤثرات البيئية والتشويش'], ['sim-code', 'محاكي كود متحكم الطيران'], ['sim-noise', 'محاكي ضوضاء الجايروسكوب والمرشحات'], ['sim-solder', 'محاكي اللحام وتوصيل الأسلاك'], ['sim-setup', 'محاكي إعداد متحكم الطيران'], ['sim-bench', 'محاكي ورشة الفحص والإصلاح'], ['sim-parts', 'محاكيات الأجزاء'], ['sim-survey', 'محاكي تخطيط المسح والفحص'], ['sim-thermal', 'محاكي تشخيص الألواح الشمسية'], ['sim-lines', 'محاكي تشخيص خطوط نقل الطاقة']] },
-  { l: 'الدليل', s: [['guide-path', 'مسار التعلم والتقييم'], ['guide-log', 'سجل الطيران والصيانة'], ['guide-uses', 'التطبيقات الهندسية'], ['guide-tech', 'أحدث التقنيات'], ['guide-firms', 'الشركات المصنّعة'], ['guide-motors', 'دليل اختيار المحركات'], ['guide-faults', 'تشخيص الأعطال'], ['guide-terms', 'المصطلحات الهندسية'], ['guide-safety', 'السلامة والقوانين'], ['guide-about', 'طريقة الحساب وحدودها'], ['guide-app', 'التطبيق والإصدار']] }];
+  { l: 'الدليل', s: [['guide-path', 'مسار التعلم والتقييم'], ['guide-class', 'لوحة متابعة الصف للمدرس'], ['guide-log', 'سجل الطيران والصيانة'], ['guide-uses', 'التطبيقات الهندسية'], ['guide-tech', 'أحدث التقنيات'], ['guide-firms', 'الشركات المصنّعة'], ['guide-motors', 'دليل اختيار المحركات'], ['guide-faults', 'تشخيص الأعطال'], ['guide-terms', 'المصطلحات الهندسية'], ['guide-safety', 'السلامة والقوانين'], ['guide-about', 'طريقة الحساب وحدودها'], ['guide-app', 'التطبيق والإصدار']] }];
 
 const P = {
   home() {
@@ -134,6 +134,7 @@ const P = {
   'sim-setup': () => Setup.html(),
   'sim-solder': () => Solder.html(),
   'guide-path': () => Learn.html(),
+  'guide-class': () => Teach.html(),
   'sim-code': () => Code.html(),
   'sim-survey': () => Survey.html(),
   'sim-thermal': () => Thermal.html(),
@@ -163,7 +164,7 @@ document.addEventListener('change', e => {
 function load(k) { recent = []; inv = {}; Object.assign(D, clean(Presets.make(k))); store.set('design', D); }
 const own = { bi: 'bi', penta: 'penta', wing: 'wing', vtol: 'vtol', tri: 'tri', quad: 'free', hexa: 'hexa', octo: 'octo' };
 function show(keep) {
-  inv = {}; const h = location.hash.slice(1); page = P[h] || h === 'sim-main' ? h : 'home'; listeners = []; prog = () => {}; window.Flight?.stop(); Geo.stop(); Survey.stop(); FPV.stop(); Code.stop(); Log.stop(); Tracks.stop(); Noise.stop(); Bench.stop(); Solder.stop(); document.body.style.overflow = '';
+  inv = {}; const h = location.hash.slice(1); page = P[h] || h === 'sim-main' ? h : 'home'; listeners = []; prog = () => {}; window.Flight?.stop(); Geo.stop(); Survey.stop(); FPV.stop(); Code.stop(); Log.stop(); Tracks.stop(); Noise.stop(); Bench.stop(); Solder.stop(); Teach.stop(); document.body.style.overflow = '';
   $('#app').innerHTML = page === 'sim-main' ? Flight.html() : P[page]();
   $$('#nav a').forEach(a => a.getAttribute('href') === '#' + page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); $$('#nav>div').forEach(x => { x.classList.remove('open'); const b = $('button', x); b.setAttribute('aria-expanded', 'false'); b.classList.toggle('on', !!$('[aria-current]', x)); }); $('#hd').classList.remove('menu'); $('#burger').setAttribute('aria-expanded', 'false');
   if (page.startsWith('part-')) { const k = page.slice(5), run = () => { $('#out').innerHTML = Sims.S[k](D, E.calc(D)); }; listeners.push(run); run(); if (k === 'gps') Geo.bind(); }
@@ -180,6 +181,7 @@ function show(keep) {
   if (page === 'sim-setup') Setup.start();
   if (page === 'sim-solder') Solder.start();
   if (page === 'guide-path') Learn.start();
+  if (page === 'guide-class') Teach.start();
   Learn.seen(page);
   if (page === 'sim-fpv') Net.paint();
   if (page === 'sim-code') Code.start();
