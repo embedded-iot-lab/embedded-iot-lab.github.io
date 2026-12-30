@@ -44,6 +44,7 @@ main{padding-block:24px 56px}
 </style>
 <header><div class="wrap"><h1>مختبر فحوصات الخرسانة</h1>
 <nav aria-label="الأقسام"><a href="#draw"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="7"/><path d="M7 21h10l-2-4H9z"/></svg>سحب النموذج</a><a href="#tests"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16M12 4v4M8 8h8v9H8zM4 21h16M4 17h16"/></svg>إجراء الفحوصات</a><details><summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7M9 8h3"/></svg>التقارير والدليل</summary><div><a href="#report">التقرير النهائي</a><a href="#log">سجل النماذج المعتمدة</a><a href="#audit">سجل العمليات</a><a href="#guide">دليل الفحوصات</a><a href="#app">التطبيق والإصدار</a></div></details><details><summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 10q-1 2 2 2h10q3 0 2-2L14 9V3M7.500 15h9"/></svg>المختبر الفعلي</summary><div><a href="#lab">استلام النماذج وجدول الفحص</a><a href="#device">ربط الجهاز الحقيقي</a></div></details></nav></div></header>
+<div id="apUp" role="alert" hidden><span id="apUpT"></span><button id="apUpGo">تحديث الآن</button></div>
 <div id="simbar"><div class="wrap">بيئة محاكاة: جميع القراءات مولّدة حاسوبيًا ولا تصلح لاعتماد أي منشأ.</div></div>
 <main class="wrap">
 
@@ -158,11 +159,11 @@ th,td{text-align:start;padding:9px 10px;border-top:1px solid var(--line);vertica
 <h3>القطع والكلفة</h3><p class="mut">سعرا الحساسين من مواقع البيع في كانون الأول 2026، وبقية الأرقام تقديرية قبل الشحن. المعايرة المعتمدة غير محسوبة.</p><div id="t-parts"></div>
 <h3>برنامج المتحكم ESP32</h3><p>انسخه إلى Arduino IDE وارفعه على المتحكم.</p><div class="row"><button id="inoCp">نسخ البرنامج</button><button id="inoDl">تنزيل ملف البرنامج</button></div><p id="inoMsg" class="mut" role="status"></p><details><summary>عرض البرنامج</summary><pre dir="ltr" style="overflow-x:auto;font-size:13px" id="ino"></pre></details>
 </div></section>
-<section id="v-app" hidden><div class="stack2"><h2>التطبيق والإصدار</h2><div class="two"><div class="panel ctl"><h3>حالة التطبيق</h3><ul class="set" id="apState"></ul><div class="row"><button class="go" id="apInst" hidden>تثبيت التطبيق</button><button id="apChk">فحص التحديثات</button></div><p id="apMsg" class="mut" role="status"></p></div><div class="panel ctl"><h3>طريقة التثبيت</h3><ol id="apHow" style="margin:0;padding-inline-start:22px"></ol><div id="apQr" class="ctl" hidden><div id="apQrI" class="qr"></div><p class="mut" id="apUrl" dir="ltr" style="overflow-wrap:anywhere"></p><div><button id="apCp">نسخ الرابط</button></div></div></div></div></div></section>
-</main>
+<section id="v-app" hidden><div class="stack2"><h2>التطبيق والإصدار</h2><div class="two"><div class="panel ctl"><h3>حالة التطبيق</h3><ul class="set" id="apState"></ul><div class="row"><button class="go late" id="apGo" hidden>تحديث الآن</button><button class="go" id="apInst" hidden>تثبيت التطبيق</button><button id="apChk">فحص التحديثات</button></div><p id="apMsg" class="mut" role="status"></p></div><div class="panel ctl"><h3>طريقة التثبيت</h3><ol id="apHow" style="margin:0;padding-inline-start:22px"></ol><div id="apQr" class="ctl" hidden><div id="apQrI" class="qr"></div><p class="mut" id="apUrl" dir="ltr" style="overflow-wrap:anywhere"></p><div><button id="apCp">نسخ الرابط</button></div></div></div></div></div></section>
+<p id="apVer"></p></main>
 <div id="apOff" class="bar1" hidden>لا يوجد إنترنت. التطبيق يعمل، وبياناتك محفوظة على الجهاز.</div>
 <div id="apBk" class="bar1" hidden>مضى أكثر من أسبوع بلا نسخة احتياطية لبيانات المختبر. <a href="#lab">افتح النسخ الاحتياطي</a></div>
-<div id="apUp" class="toast" role="status" hidden><span>يتوفر إصدار جديد.</span><button class="go" id="apUpGo">تحديث الآن</button></div>
+
 <div id="apErr" class="toast" role="alert" hidden><span>حدث خطأ غير متوقع. بياناتك المحفوظة لم تتأثر.<br><small id="apErrT" dir="ltr"></small></span><button class="go" id="apErrR">إعادة التشغيل</button><button id="apErrX">إخفاء</button></div>
 
 <script src="assets/three.min.js"></script>

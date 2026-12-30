@@ -23,3 +23,13 @@ header .wrap{padding-top:max(14px,env(safe-area-inset-top))}
  body header nav details div{position:fixed;top:auto;bottom:calc(72px + env(safe-area-inset-bottom));inset-inline:12px;padding:8px;font-size:16px}
  .bar1{bottom:calc(65px + env(safe-area-inset-bottom))}.toast{bottom:calc(80px + env(safe-area-inset-bottom))}
 }
+
+/* إشارة الإصدار المتأخر */
+#apUp{position:sticky;top:0;z-index:50;background:#b3140f;color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;font-weight:700}#apUp[hidden]{display:none}
+#apUp button{background:#fff;color:#9b0f0b;border-color:#fff;font-weight:700}#apUp button:disabled{opacity:.6}
+.go.late{background:#b3140f;border-color:#b3140f}
+#apVer{margin:28px 0 8px;text-align:center;font-size:14px;color:var(--mut)}#apVer b{margin-inline-start:6px}
+#apVer .no,#apState .no{color:light-dark(#b3140f,#ff8f84);font-style:normal}#apVer .ok,#apState .ok{color:var(--ok);font-style:normal}
+.late nav a[href="#app"]::before,.late nav details:has(a[href="#app"]) summary::before{content:"";width:10px;height:10px;border-radius:50%;background:#e0281f;box-shadow:0 0 0 2px #fff;display:inline-block;margin-inline-end:6px}
+@media(max-width:700px){.late body header nav details:has(a[href="#app"]) summary{position:relative}.late body header nav details:has(a[href="#app"]) summary::before{position:absolute;top:8px;inset-inline-start:calc(50% + 10px);margin:0}}
+@media print{#apUp,#apVer{display:none}}
