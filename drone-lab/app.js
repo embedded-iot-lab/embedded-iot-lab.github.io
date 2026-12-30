@@ -102,7 +102,7 @@ const MENU = [
   { l: 'أنواع الطائرات', s: [['types-compare', 'مقارنة الأنواع'], ...Object.entries(C.types).map(([k, t]) => ['types-' + k, t.n]), ['build-fpv', 'طائرة FPV السريعة']] },
   { l: 'الأجزاء والمكونات', s: partIds.map(k => ['part-' + k, C.parts[k].n]) },
   { l: 'بناء الطائرة', s: [['build-steps', 'خطوات البناء حسب النوع'], ['build-fpv', 'بناء طائرة FPV السريعة'], ['build-wiring', 'مخطط التوصيل الكهربائي'], ['build-preflight', 'قائمة فحص ما قبل الطيران']] },
-  { l: 'المحاكيات', s: [['sim-main', 'محاكي الطيران الرئيسي'], ['sim-fpv', 'محاكي FPV: التدريب والسباقات'], ['sim-plan', 'مخطط المهمة الجوية'], ...(window.RACE_DB ? [['sim-race', 'السباق الجماعي المباشر']] : []), ['sim-track', 'محرر مضامير السباق'], ['sim-env', 'محاكي المؤثرات البيئية والتشويش'], ['sim-code', 'محاكي كود متحكم الطيران'], ['sim-noise', 'محاكي ضوضاء الجايروسكوب والمرشحات'], ['sim-bench', 'محاكي ورشة الفحص والإصلاح'], ['sim-parts', 'محاكيات الأجزاء'], ['sim-survey', 'محاكي تخطيط المسح والفحص'], ['sim-thermal', 'محاكي تشخيص الألواح الشمسية'], ['sim-lines', 'محاكي تشخيص خطوط نقل الطاقة']] },
+  { l: 'المحاكيات', s: [['sim-main', 'محاكي الطيران الرئيسي'], ['sim-fpv', 'محاكي FPV: التدريب والسباقات'], ['sim-plan', 'مخطط المهمة الجوية'], ...(window.RACE_DB ? [['sim-race', 'السباق الجماعي المباشر']] : []), ['sim-track', 'محرر مضامير السباق'], ['sim-env', 'محاكي المؤثرات البيئية والتشويش'], ['sim-code', 'محاكي كود متحكم الطيران'], ['sim-noise', 'محاكي ضوضاء الجايروسكوب والمرشحات'], ['sim-solder', 'محاكي اللحام وتوصيل الأسلاك'], ['sim-bench', 'محاكي ورشة الفحص والإصلاح'], ['sim-parts', 'محاكيات الأجزاء'], ['sim-survey', 'محاكي تخطيط المسح والفحص'], ['sim-thermal', 'محاكي تشخيص الألواح الشمسية'], ['sim-lines', 'محاكي تشخيص خطوط نقل الطاقة']] },
   { l: 'الدليل', s: [['guide-path', 'مسار التعلم والتقييم'], ['guide-log', 'سجل الطيران والصيانة'], ['guide-uses', 'التطبيقات الهندسية'], ['guide-tech', 'أحدث التقنيات'], ['guide-firms', 'الشركات المصنّعة'], ['guide-motors', 'دليل اختيار المحركات'], ['guide-faults', 'تشخيص الأعطال'], ['guide-terms', 'المصطلحات الهندسية'], ['guide-safety', 'السلامة والقوانين'], ['guide-about', 'طريقة الحساب وحدودها'], ['guide-app', 'التطبيق والإصدار']] }];
 
 const P = {
@@ -115,7 +115,7 @@ const P = {
   },
   'types-compare': () => band('<h1>مقارنة أنواع الطائرات المسيّرة</h1><p style="margin-top:12px">الأرقام نموذجية لطائرات مدنية صغيرة ومتوسطة. صفِّ الجدول حسب حاجتك.</p>', 'sky') + band(table([{ l: 'النوع', nf: 1 }, { l: 'المحركات', r: [['1 إلى 2', v => v < 3], ['3 إلى 4', v => v > 2 && v < 5], ['5 إلى 6', v => v > 4 && v < 7], ['7 فأكثر', v => v > 6]] }, { l: 'صعوبة البناء' }, { l: 'عند توقف محرك' }, { l: 'زمن الطيران', u: 'دقيقة تقريبًا', r: [['حتى 20', v => v <= 20], ['21 إلى 30', v => v > 20 && v <= 30], ['أكثر من 30', v => v > 30]] }, { l: 'الحمولة', u: 'kg تقريبًا', r: [['حتى 1 kg', v => v <= 1], ['1 إلى 3 kg', v => v > 1 && v <= 3], ['أكثر من 3 kg', v => v > 3]] }, { l: 'الاستعمال' }], C.typeRows)),
   'build-steps': () => band(`<h1>خطوات البناء حسب النوع</h1><p style="margin-top:12px">القيم مأخوذة من تصميمك الحالي. اختر النوع أو حمّل تصميمًا جاهزًا، وعلّم كل بند بعد إنجازه.</p>`, 'sky') + band(`<div class="row"><div class="fld" style="flex:1 1 240px">${presetSel()}</div><div style="flex:1 1 240px">${field('type')}</div></div><div id="st"></div>`),
-  'build-wiring': () => band(`<h1>مخطط التوصيل الكهربائي</h1><p style="margin-top:12px">يتغير المخطط مع تصميمك. البرتقالي خط القدرة، والأزرق خطوط الإشارة، والأصفر توصيل البرمجة المؤقت.</p>`, 'sky') + band(`<div class="sim"><div>${['type', 'cells', 'conn', 'awg', 'fc', 'usb', 'gps', 'vtx'].map(field).join('')}</div><div><div class="viz" id="wd"></div><p class="cap">خط الأرض (GND) مشترك بين كل القطع ولم يُرسم منفصلًا لتبسيط المخطط. افصل USB قبل الطيران.</p></div></div>`),
+  'build-wiring': () => band(`<h1>مخطط التوصيل الكهربائي</h1><p style="margin-top:12px">يتغير المخطط مع تصميمك. البرتقالي خط القدرة، والأزرق خطوط الإشارة، والأصفر توصيل البرمجة المؤقت.</p><div class="row"><a class="btn go" href="#sim-solder">تدرّب على التوصيل واللحام</a></div>`, 'sky') + band(`<div class="sim"><div>${['type', 'cells', 'conn', 'awg', 'fc', 'usb', 'gps', 'vtx'].map(field).join('')}</div><div><div class="viz" id="wd"></div><p class="cap">خط الأرض (GND) مشترك بين كل القطع ولم يُرسم منفصلًا لتبسيط المخطط. افصل USB قبل الطيران.</p></div></div>`),
   'build-preflight': () => band('<h1>قائمة فحص ما قبل الطيران</h1><p style="margin-top:12px">مرّ عليها قبل كل رحلة وليس أول رحلة فقط.</p>', 'sky') + band(`<div class="path">${C.pre.map((g, i) => `<div><h2>${g[0]}</h2>${g[1].map((x, j) => chk(`pre-${i}-${j}`, x)).join('')}</div>`).join('')}</div><div class="row" style="margin-top:18px"><button class="btn" id="clr">ابدأ فحصًا جديدًا</button><a class="btn" href="#guide-log">سجّل الرحلة بعد الهبوط</a></div>`),
   'sim-parts': () => band('<h1>محاكيات الأجزاء</h1><p style="margin-top:12px">كل محاكٍ يختبر جزءًا واحدًا ضمن تصميمك الحالي.</p>', 'sky') + band(`<div class="list" style="margin:0">${partIds.map(k => `<a href="#part-${k}" data-j="simbox">${ic(k)}<span><b>${C.parts[k].n}</b><span>${C.parts[k].s}</span></span></a>`).join('')}</div>`),
   'guide-motors': () => band('<h1>دليل اختيار المحركات</h1><p style="margin-top:12px">المقاسات الشائعة وما يناسبها. اختبر أي رقم منها في منصة المحرك.</p>', 'sky') + band(table([{ l: 'رقم المحرك', nf: 1 }, { l: 'مدى KV', nf: 1 }, { l: 'الخلايا' }, { l: 'المروحة (بوصة)', nf: 1 }, { l: 'الاستعمال' }, { l: 'الكتلة', u: 'g تقريبًا', r: [['حتى 20 g', v => v <= 20], ['21 إلى 60 g', v => v > 20 && v <= 60], ['أكثر من 60 g', v => v > 60]] }], C.motorsT) + '<div class="row" style="margin-top:18px"><a class="btn go" href="#part-motor">اختبر محركًا</a></div>'),
@@ -131,6 +131,7 @@ const P = {
   'sim-track': () => Tracks.html(),
   'sim-race': () => Net.html(),
   'sim-bench': () => Bench.html(),
+  'sim-solder': () => Solder.html(),
   'guide-path': () => Learn.html(),
   'sim-code': () => Code.html(),
   'sim-survey': () => Survey.html(),
@@ -161,7 +162,7 @@ document.addEventListener('change', e => {
 function load(k) { recent = []; inv = {}; Object.assign(D, clean(Presets.make(k))); store.set('design', D); }
 const own = { bi: 'bi', penta: 'penta', wing: 'wing', vtol: 'vtol', tri: 'tri', quad: 'free', hexa: 'hexa', octo: 'octo' };
 function show(keep) {
-  inv = {}; const h = location.hash.slice(1); page = P[h] || h === 'sim-main' ? h : 'home'; listeners = []; prog = () => {}; window.Flight?.stop(); Geo.stop(); Survey.stop(); FPV.stop(); Code.stop(); Log.stop(); Tracks.stop(); Noise.stop(); Bench.stop(); document.body.style.overflow = '';
+  inv = {}; const h = location.hash.slice(1); page = P[h] || h === 'sim-main' ? h : 'home'; listeners = []; prog = () => {}; window.Flight?.stop(); Geo.stop(); Survey.stop(); FPV.stop(); Code.stop(); Log.stop(); Tracks.stop(); Noise.stop(); Bench.stop(); Solder.stop(); document.body.style.overflow = '';
   $('#app').innerHTML = page === 'sim-main' ? Flight.html() : P[page]();
   $$('#nav a').forEach(a => a.getAttribute('href') === '#' + page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); $$('#nav>div').forEach(x => { x.classList.remove('open'); const b = $('button', x); b.setAttribute('aria-expanded', 'false'); b.classList.toggle('on', !!$('[aria-current]', x)); }); $('#hd').classList.remove('menu'); $('#burger').setAttribute('aria-expanded', 'false');
   if (page.startsWith('part-')) { const k = page.slice(5), run = () => { $('#out').innerHTML = Sims.S[k](D, E.calc(D)); }; listeners.push(run); run(); if (k === 'gps') Geo.bind(); }
@@ -175,6 +176,7 @@ function show(keep) {
   if (page === 'sim-track') Tracks.start();
   if (page === 'sim-race') Net.start();
   if (page === 'sim-bench') Bench.start();
+  if (page === 'sim-solder') Solder.start();
   if (page === 'guide-path') Learn.start();
   Learn.seen(page);
   if (page === 'sim-fpv') Net.paint();
