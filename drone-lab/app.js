@@ -102,7 +102,7 @@ const MENU = [
   { l: 'أنواع الطائرات', s: [['types-compare', 'مقارنة الأنواع'], ...Object.entries(C.types).map(([k, t]) => ['types-' + k, t.n]), ['build-fpv', 'طائرة FPV السريعة']] },
   { l: 'الأجزاء والمكونات', s: partIds.map(k => ['part-' + k, C.parts[k].n]) },
   { l: 'بناء الطائرة', s: [['build-steps', 'خطوات البناء حسب النوع'], ['build-fpv', 'بناء طائرة FPV السريعة'], ['build-wiring', 'مخطط التوصيل الكهربائي'], ['build-preflight', 'قائمة فحص ما قبل الطيران']] },
-  { l: 'المحاكيات', s: [['sim-main', 'محاكي الطيران الرئيسي'], ['sim-fpv', 'محاكي FPV: التدريب والسباقات'], ['sim-plan', 'مخطط المهمة الجوية'], ...(window.RACE_DB ? [['sim-race', 'السباق الجماعي المباشر']] : []), ['sim-track', 'محرر مضامير السباق'], ['sim-env', 'محاكي المؤثرات البيئية والتشويش'], ['sim-code', 'محاكي كود متحكم الطيران'], ['sim-noise', 'محاكي ضوضاء الجايروسكوب والمرشحات'], ['sim-solder', 'محاكي اللحام وتوصيل الأسلاك'], ['sim-bench', 'محاكي ورشة الفحص والإصلاح'], ['sim-parts', 'محاكيات الأجزاء'], ['sim-survey', 'محاكي تخطيط المسح والفحص'], ['sim-thermal', 'محاكي تشخيص الألواح الشمسية'], ['sim-lines', 'محاكي تشخيص خطوط نقل الطاقة']] },
+  { l: 'المحاكيات', s: [['sim-main', 'محاكي الطيران الرئيسي'], ['sim-fpv', 'محاكي FPV: التدريب والسباقات'], ['sim-plan', 'مخطط المهمة الجوية'], ...(window.RACE_DB ? [['sim-race', 'السباق الجماعي المباشر']] : []), ['sim-track', 'محرر مضامير السباق'], ['sim-env', 'محاكي المؤثرات البيئية والتشويش'], ['sim-code', 'محاكي كود متحكم الطيران'], ['sim-noise', 'محاكي ضوضاء الجايروسكوب والمرشحات'], ['sim-solder', 'محاكي اللحام وتوصيل الأسلاك'], ['sim-setup', 'محاكي إعداد متحكم الطيران'], ['sim-bench', 'محاكي ورشة الفحص والإصلاح'], ['sim-parts', 'محاكيات الأجزاء'], ['sim-survey', 'محاكي تخطيط المسح والفحص'], ['sim-thermal', 'محاكي تشخيص الألواح الشمسية'], ['sim-lines', 'محاكي تشخيص خطوط نقل الطاقة']] },
   { l: 'الدليل', s: [['guide-path', 'مسار التعلم والتقييم'], ['guide-log', 'سجل الطيران والصيانة'], ['guide-uses', 'التطبيقات الهندسية'], ['guide-tech', 'أحدث التقنيات'], ['guide-firms', 'الشركات المصنّعة'], ['guide-motors', 'دليل اختيار المحركات'], ['guide-faults', 'تشخيص الأعطال'], ['guide-terms', 'المصطلحات الهندسية'], ['guide-safety', 'السلامة والقوانين'], ['guide-about', 'طريقة الحساب وحدودها'], ['guide-app', 'التطبيق والإصدار']] }];
 
 const P = {
@@ -131,6 +131,7 @@ const P = {
   'sim-track': () => Tracks.html(),
   'sim-race': () => Net.html(),
   'sim-bench': () => Bench.html(),
+  'sim-setup': () => Setup.html(),
   'sim-solder': () => Solder.html(),
   'guide-path': () => Learn.html(),
   'sim-code': () => Code.html(),
@@ -176,6 +177,7 @@ function show(keep) {
   if (page === 'sim-track') Tracks.start();
   if (page === 'sim-race') Net.start();
   if (page === 'sim-bench') Bench.start();
+  if (page === 'sim-setup') Setup.start();
   if (page === 'sim-solder') Solder.start();
   if (page === 'guide-path') Learn.start();
   Learn.seen(page);
