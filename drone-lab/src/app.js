@@ -163,10 +163,22 @@ document.addEventListener('change', e => {
 });
 function load(k) { recent = []; inv = {}; Object.assign(D, clean(Presets.make(k))); store.set('design', D); }
 const own = { bi: 'bi', penta: 'penta', wing: 'wing', vtol: 'vtol', tri: 'tri', quad: 'free', hexa: 'hexa', octo: 'octo' };
+/* أقسام البرنامج التي تحتاجها كل صفحة. في نسخة الموقع يولّد build.py عناوينها في CHUNK، وبدونه تكون كل الملفات محمّلة مسبقًا */
+const FLY = ['world', 'geo', 'fly'], AIR = [...FLY, 'air'], NEED = { 'sim-main': FLY, 'sim-plan': FLY, 'sim-env': FLY, 'sim-fpv': AIR, 'build-fpv': AIR, 'sim-track': AIR, 'sim-code': AIR, 'sim-noise': AIR, 'sim-race': AIR, 'part-gps': ['world', 'geo'], 'sim-survey': ['survey'], 'guide-uses': ['survey'], 'guide-about': ['survey'], 'sim-thermal': ['thermal'], 'sim-lines': ['lines'], 'guide-log': ['log'], 'sim-solder': ['solder'], 'sim-bench': ['bench'], 'sim-setup': ['bench'], 'guide-path': ['learn'], 'guide-class': ['solder', 'learn'] };
+const got = {}, part = g => got[g] ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = window.CHUNK[g]; s.async = false; s.onload = () => { got[g].ok = 1; ok(); }; s.onerror = () => { delete got[g]; s.remove(); no(); }; document.body.append(s); });
+const lack = p => window.CHUNK ? (NEED[p] || []).filter(g => !got[g]?.ok) : [];
+function fetchPage(p) {
+  const l = MENU.flatMap(m => m.s).find(s => s[0] === p)?.[1] || '', here = () => page === p && $('#wait'); $('#app').innerHTML = band(`<h1>${l}</h1><p id="wait" role="status" style="margin-top:12px">جارٍ تحميل هذه الصفحة…</p>`, 'sky');
+  Promise.all(lack(p).map(part)).then(() => { if (!here()) return; const f = document.activeElement === $('#app h1'); show(); arrive(f); dispatchEvent(new Event('uav-page')); }, () => { if (!here()) return; $('#wait').innerHTML = 'تعذّر تحميل هذه الصفحة. تحقق من اتصالك بالإنترنت، ثم أعد المحاولة. <button class="btn" style="margin-inline-start:8px">أعد المحاولة</button>'; $('#wait button').onclick = () => { show(); arrive(1); }; });
+}
+const once = { once: true }, jump = () => addEventListener('hashchange', () => setTimeout(() => { const g = () => $('#simbox')?.scrollIntoView(); $('#wait') ? addEventListener('uav-page', () => setTimeout(g), once) : g(); }), once);
+/* الصفحات المزارة تُسجَّل لمسار التعلم حتى قبل تحميل قسمه */
+const seen = p => { if (window.Learn) return Learn.seen(p); const s = store.get('learn', null) || {}, v = s.v && typeof s.v === 'object' ? s.v : {}; if (!v[p]) { v[p] = Date.now(); store.set('learn', { ...s, v }); } };
 function show(keep) {
-  inv = {}; const h = location.hash.slice(1); page = P[h] || h === 'sim-main' ? h : 'home'; listeners = []; prog = () => {}; window.Flight?.stop(); Geo.stop(); Survey.stop(); FPV.stop(); Code.stop(); Log.stop(); Tracks.stop(); Noise.stop(); Bench.stop(); Solder.stop(); Teach.stop(); document.body.style.overflow = '';
-  $('#app').innerHTML = page === 'sim-main' ? Flight.html() : P[page]();
+  inv = {}; const h = location.hash.slice(1); page = P[h] || h === 'sim-main' ? h : 'home'; listeners = []; prog = () => {}; for (const m of ['Flight', 'Geo', 'Survey', 'FPV', 'Code', 'Log', 'Tracks', 'Noise', 'Bench', 'Solder', 'Teach']) window[m]?.stop(); document.body.style.overflow = '';
+  const late = lack(page).length; if (late) fetchPage(page); else $('#app').innerHTML = page === 'sim-main' ? Flight.html() : P[page]();
   $$('#nav a').forEach(a => a.getAttribute('href') === '#' + page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); $$('#nav>div').forEach(x => { x.classList.remove('open'); const b = $('button', x); b.setAttribute('aria-expanded', 'false'); b.classList.toggle('on', !!$('[aria-current]', x)); }); $('#hd').classList.remove('menu'); $('#burger').setAttribute('aria-expanded', 'false');
+  if (late) { scrollTo(0, 0); return; }
   if (page.startsWith('part-')) { const k = page.slice(5), run = () => { $('#out').innerHTML = Sims.S[k](D, E.calc(D)); }; listeners.push(run); run(); if (k === 'gps') Geo.bind(); }
   if (page === 'guide-app') AppInfo.bind();
   if (page === 'guide-log') Log.start();
@@ -182,7 +194,7 @@ function show(keep) {
   if (page === 'sim-solder') Solder.start();
   if (page === 'guide-path') Learn.start();
   if (page === 'guide-class') Teach.start();
-  Learn.seen(page);
+  seen(page);
   if (page === 'sim-fpv') Net.paint();
   if (page === 'sim-code') Code.start();
   if (page === 'sim-survey') Survey.start();
@@ -215,9 +227,9 @@ document.addEventListener('click', e => {
   if (t.id === 'skip') arrive(1);
   if (t.id === 'burger') t.setAttribute('aria-expanded', $('#hd').classList.toggle('menu'));
   if (t.dataset.j && t.tagName === 'BUTTON') $('#' + t.dataset.j).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
-  if (t.dataset.j && t.tagName === 'A') addEventListener('hashchange', () => setTimeout(() => $('#simbox')?.scrollIntoView()), { once: true });
-  if (t.dataset.build || t.dataset.fly || t.dataset.frame) { const k = t.dataset.build || t.dataset.fly || t.dataset.frame; if (D.type !== k) load(own[k]); if (t.dataset.frame) addEventListener('hashchange', () => setTimeout(() => $('#simbox')?.scrollIntoView()), { once: true }); location.hash = t.dataset.build ? 'build-steps' : t.dataset.frame ? 'part-frame' : 'sim-main'; }
-  if (t.dataset.try) { const q = M.tech[t.dataset.try].d; if (q.preset) load(q.preset); if (q.set) { Object.assign(D, clean({ ...D, ...q.set })); store.set('design', D); } const go = q.go || 'sim-main'; if (go !== 'sim-main') addEventListener('hashchange', () => setTimeout(() => $('#simbox')?.scrollIntoView()), { once: true }); location.hash = go; }
+  if (t.dataset.j && t.tagName === 'A') jump();
+  if (t.dataset.build || t.dataset.fly || t.dataset.frame) { const k = t.dataset.build || t.dataset.fly || t.dataset.frame; if (D.type !== k) load(own[k]); if (t.dataset.frame) jump(); location.hash = t.dataset.build ? 'build-steps' : t.dataset.frame ? 'part-frame' : 'sim-main'; }
+  if (t.dataset.try) { const q = M.tech[t.dataset.try].d; if (q.preset) load(q.preset); if (q.set) { Object.assign(D, clean({ ...D, ...q.set })); store.set('design', D); } const go = q.go || 'sim-main'; if (go !== 'sim-main') jump(); location.hash = go; }
   if (t.dataset.fs != null) { (t.closest('#simbox') || $('#flight')).classList.add('fs'); document.body.style.overflow = 'hidden'; dispatchEvent(new Event('resize')); $('.fs>.x').focus(); }
   if (t.dataset.x != null) closeFs();
 });

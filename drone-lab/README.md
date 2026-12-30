@@ -5,7 +5,7 @@ An Arabic learning site for civil drones, with theory, a test bench for every pa
 
 | الملف | المحتوى |
 |---|---|
-| src/ | الكود الأصلي. يجمعه build.py في app.min.js |
+| src/ | الكود الأصلي. يجمعه build.py في app.min.js للأساس، وملف part-*.min.js لكل مجموعة محاكيات |
 | engine.js | الحسابات الفيزيائية ومحاكاة الطيران، بلا واجهة |
 | presets.js | التصاميم الجاهزة |
 | content.js و more.js | المحتوى النظري والتقنيات والشركات والأعطال |
