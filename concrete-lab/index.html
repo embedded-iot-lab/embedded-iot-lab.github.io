@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مختبر فحوصات الخرسانة</title>
+<meta name="claude:search" content="Arabic interactive concrete testing laboratory simulator. A spinning sphere draws a hidden concrete sample, then the examiner runs compression, splitting, flexural, density, rapid chloride, chloride content, sulfate, slump, air, carbonation, shrinkage, rebound and ultrasonic tests by hand or automatically on realistic 3D machines, reads a real press through a USB pressure sensor with calibration, and gets a full report that reveals the hidden mix after approval. Teal machine panels on concrete grey. Virtual lab, concrete lab simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0c5a60"><link rel="icon" type="image/png" href="assets/icon-192.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مختبر الخرسانة">
+<meta name="description" content="تطبيق عربي لفحوصات الخرسانة: محاكاة 16 فحصًا، وربط المكبس، واستلام النماذج.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dedfdc,#1b1f1f);--panel:light-dark(#fff,#262c2c);--ink:light-dark(#17201f,#eef2f0);--mut:light-dark(#4d5a58,#aab8b5);--line:light-dark(#bcc2be,#435050);--teal:#0c5a60;--teal2:light-dark(#0c5a60,#6fc9cd);--hot:light-dark(#c93316,#ff8063);--ok:light-dark(#0f6b45,#6ed6a4);--steel:light-dark(#8d9896,#74817f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:Alexandria,"IBM Plex Sans Arabic",Tahoma,sans-serif;line-height:1.25;margin:0}
+h2{font-size:clamp(24px,4vw,34px)}h3{font-size:19px}p{margin:0;max-width:68ch}
+.wrap{max-width:1240px;margin:auto;padding-inline:16px}
+button,select,input{font:inherit;color:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);padding:6px 14px}
+button{cursor:pointer;font-weight:500}button:disabled{opacity:.45;cursor:not-allowed}
+.go{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}.stop{background:#b92c12;border-color:#b92c12;color:#fff;font-weight:700}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.mut{color:var(--mut);font-size:14px}.bad{color:var(--hot);font-weight:700}.good{color:var(--ok);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.panel{background:var(--panel);border-radius:12px;padding:16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--teal);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;padding-block:14px}
+header h1{font-size:21px;flex:1 1 220px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:#fff;text-decoration:none;padding:9px 13px;border-radius:8px;min-height:44px;font-weight:500}
+nav a[aria-current]{background:#fff;color:#0c5a60;font-weight:700}
+nav details{position:relative}nav summary{list-style:none;cursor:pointer;padding:9px 13px;min-height:44px;border-radius:8px;font-weight:500}nav summary::-webkit-details-marker{display:none}nav summary::after{content:' ▾'}nav summary[data-on]{background:#fff;color:#0c5a60;font-weight:700}
+nav details div{position:absolute;z-index:9;top:48px;inset-inline-start:0;background:var(--panel);border-radius:10px;padding:6px;display:grid;min-width:210px;box-shadow:0 8px 24px #0005}nav details div a{color:var(--ink)}nav details div a[aria-current]{background:var(--teal);color:#fff}
+@media(max-width:700px){nav{position:relative}nav details{position:static}nav details div{top:100%;inset-inline:0;z-index:20}}
+#simbar{background:#b92c12;color:#fff;font-weight:500;font-size:14px;padding-block:5px}
+main{padding-block:24px 56px}
+</style>
+<header><div class="wrap"><h1>مختبر فحوصات الخرسانة</h1>
+<nav aria-label="الأقسام"><a href="#draw"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="7"/><path d="M7 21h10l-2-4H9z"/></svg>سحب النموذج</a><a href="#tests"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16M12 4v4M8 8h8v9H8zM4 21h16M4 17h16"/></svg>إجراء الفحوصات</a><details><summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7M9 8h3"/></svg>التقارير والدليل</summary><div><a href="#report">التقرير النهائي</a><a href="#log">سجل النماذج المعتمدة</a><a href="#audit">سجل العمليات</a><a href="#guide">دليل الفحوصات</a><a href="#app">التطبيق والإصدار</a></div></details><details><summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 10q-1 2 2 2h10q3 0 2-2L14 9V3M7.500 15h9"/></svg>المختبر الفعلي</summary><div><a href="#lab">استلام النماذج وجدول الفحص</a><a href="#device">ربط الجهاز الحقيقي</a></div></details></nav></div></header>
+<div id="simbar"><div class="wrap">بيئة محاكاة: جميع القراءات مولّدة حاسوبيًا ولا تصلح لاعتماد أي منشأ.</div></div>
+<main class="wrap">
+
+<style>
+.draw{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+.draw svg{width:100%;max-width:520px;display:block;margin:auto}
+#balls{transform-origin:200px 180px}
+.spin #balls{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.code{font:700 clamp(32px,6vw,48px)/1.1 Alexandria,Tahoma;direction:ltr;text-align:right}
+.set{list-style:none;padding:0;margin:0;display:grid;gap:0}
+.set li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:8px 0}
+.stack2{display:grid;gap:16px}
+fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}legend{font-weight:700;padding:0;margin-bottom:6px}
+.pick{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 14px;min-height:44px;background:var(--panel);cursor:pointer}
+.pick input{min-height:0;width:18px;height:18px;accent-color:var(--teal)}
+@media(max-width:720px){.draw{grid-template-columns:minmax(0,1fr)}.draw svg{max-width:320px}}
+</style>
+<section id="v-draw">
+<div class="draw">
+<svg viewBox="0 0 400 400" role="img" aria-label="كرة سحب النماذج المجهولة" id="globe">
+<defs><radialGradient id="gl" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#eaf6f5"/><stop offset="1" stop-color="#8fbfc0"/></radialGradient><clipPath id="gc"><circle cx="200" cy="180" r="146"/></clipPath></defs>
+<path d="M110 372h180l-26-60H136z" fill="#0c5a60"/><path d="M200 372h90l-26-60h-64z" fill="#08464b"/><rect x="90" y="368" width="220" height="16" rx="4" fill="#083a3e"/>
+<path d="M30 180h22M348 180h30" stroke="#5f6d6b" stroke-width="14"/><path d="M374 180v58" stroke="#5f6d6b" stroke-width="12" stroke-linecap="round"/><circle cx="374" cy="246" r="14" fill="#c93316"/>
+<circle cx="200" cy="180" r="152" fill="#0c5a60"/><circle cx="200" cy="180" r="146" fill="url(#gl)"/>
+<g clip-path="url(#gc)"><g id="balls"></g></g>
+<path d="M92 120a130 130 0 0 1 74-62" stroke="#fff" stroke-width="12" stroke-linecap="round" fill="none" opacity=".8"/>
+<circle cx="200" cy="180" r="149" fill="none" stroke="#083a3e" stroke-width="6"/>
+</svg>
+<div class="stack2">
+<h2>اسحب نموذجًا مجهول الهوية</h2>
+<p>تختار الكرة خلطة خرسانية عشوائية وتعطيها رمزًا فقط. تبقى مقاومتها وعيوبها مخفية حتى يُعتمد التقرير.</p>
+<div id="drawn" class="stack2" hidden><div><div class="mut">رمز النموذج الحالي</div><div class="code" id="code"></div></div><ul class="set" id="set"></ul></div>
+<fieldset><legend>وضع التشغيل</legend><label class="pick"><input type="radio" name="mode" id="m-train" value="train" checked>تدريب بإرشادات</label><label class="pick"><input type="radio" name="mode" id="m-exam" value="exam">اختبار بلا إرشادات</label></fieldset>
+<div class="row"><button class="go" id="spin">تدوير الكرة وسحب نموذج</button><button id="toTests" hidden>الانتقال إلى الفحوصات</button></div>
+<p class="mut" id="drawNote" role="status"></p>
+</div></div>
+</section>
+
+<style>
+.st{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-block:14px 8px}
+.st button{flex:none}.st button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px}
+.mach{background:#c3cbca;color:#17201f;border-radius:12px;overflow:hidden;position:relative;height:clamp(420px,62vh,620px);align-self:start}
+.mach p{padding:20px}.cam{position:absolute;inset-inline-start:10px;bottom:10px;display:flex;gap:6px;direction:ltr}.cam button{background:#ffffffd9;color:#17201f;border-color:#8d9896;font-size:14px}
+.grp{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}.grp button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.auto{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}.auto p{flex:1 1 220px}
+.hits{display:flex;flex-wrap:wrap;gap:6px;direction:ltr}.hits b{border:1px solid var(--line);border-radius:6px;padding:3px 10px}.hits .x{text-decoration:line-through;color:var(--hot)}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--teal2);width:0}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;background:#0b2a2c;color:#dff5ef;border-radius:10px;padding:12px;text-align:center}
+.read b{display:block;font:700 clamp(20px,3.6vw,30px)/1.2 Alexandria,Tahoma;direction:ltr}.read span{font-size:13px}
+.gauge{position:relative;height:26px;border-radius:6px;background:light-dark(#d3d8d5,#3a4545);direction:ltr;margin-block:6px}
+.gauge i{position:absolute;inset-block:0;background:light-dark(#69bb93,#2f8b62);border-radius:4px}.gauge u{position:absolute;top:-5px;bottom:-5px;width:5px;margin-left:-2px;background:var(--ink);border-radius:3px}
+.lever{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:8px;align-items:center;direction:ltr}
+.lever button{font-size:24px;padding:0}
+input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:var(--hot);min-height:44px}
+.plot{width:100%;height:190px;display:block;direction:ltr}
+.ctl{display:grid;gap:12px;align-content:start}
+.steps{display:grid;gap:0;margin:0;padding:0;list-style:none}.steps li{border-top:1px solid var(--line);padding:10px 0;display:grid;gap:8px}
+.lab{display:grid;gap:4px;font-size:14px;font-weight:500}
+@media(max-width:760px){.bench{grid-template-columns:minmax(0,1fr)}.mach{height:350px}}
+</style>
+<section id="v-tests" hidden>
+<div class="row" style="justify-content:space-between"><h2>محطات الفحص</h2><div class="mut">النموذج <b id="code2" dir="ltr"></b> · مصدر القراءة: محاكاة</div></div>
+<div id="noSample" class="panel stack2" style="margin-top:16px"><p>لا يوجد نموذج قيد الفحص. اسحب نموذجًا من الكرة أولًا.</p><div><button class="go" id="nsGo">سحب نموذج</button></div></div>
+<div id="bench"><div class="grp" id="groups" role="group" aria-label="تصنيف الفحوصات"></div><div class="st" id="stations"></div><p id="stNote" class="mut" style="margin-bottom:12px"></p>
+<div class="panel auto"><p id="autoMsg" role="status"></p><button class="go" id="auto1">تشغيل هذا الفحص أوتوماتيكيًا</button><button id="autoAll">تشغيل كل الفحوصات أوتوماتيكيًا</button><button class="stop" id="autoStop" hidden>إيقاف التشغيل الأوتوماتيكي</button></div>
+<div class="bench"><div class="mach" id="mach"><p id="no3d" hidden>العرض ثلاثي الأبعاد غير متاح في هذا المتصفح. الفحوصات تعمل من لوحة التحكم.</p><div class="cam"><button id="zi" aria-label="تقريب">+</button><button id="zo" aria-label="إبعاد">−</button><button id="zr">إعادة ضبط المشهد</button></div></div><div class="panel ctl" id="ctl"></div></div></div>
+<style>
+.tw{margin-top:28px;display:grid;gap:12px}
+.fl{display:flex;flex-wrap:wrap;gap:8px}.fl label{display:grid;font-size:13px;font-weight:500;flex:1 1 150px;max-width:260px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:10px;overflow:hidden}
+th,td{text-align:start;padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}th{background:var(--teal);color:#fff;font-weight:500;font-size:14px}
+@media(max-width:640px){.stack thead{display:none}.stack tr{display:grid;padding:10px 12px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut);font-size:14px}}
+</style>
+<div class="tw"><h3>قائمة فحوصات الخرسانة</h3><div id="t-cat"></div></div>
+</section>
+
+<style>
+.verd{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border-radius:12px;overflow:hidden}
+.verd div{background:var(--panel);padding:14px}.verd b{display:block;font:700 26px/1.3 Alexandria,Tahoma}.verd span{font-size:14px;color:var(--mut)}
+.reveal{background:var(--teal);color:#fff;border-radius:12px;padding:20px;display:grid;gap:12px}
+.reveal .code{font-size:26px}
+</style>
+<section id="v-report" hidden><div class="stack2">
+<div class="row" style="justify-content:space-between"><h2>التقرير النهائي للنموذج <span id="code3" dir="ltr"></span></h2><span class="bad">محاكاة، غير صالح للاعتماد</span></div>
+<div id="repBody" class="stack2"></div></div></section>
+
+<section id="v-log" hidden><div class="stack2"><h2>سجل النماذج المعتمدة</h2><p class="mut">يُحفظ السجل في هذا المتصفح وحده.</p><div id="t-log"></div></div></section>
+<section id="v-audit" hidden><div class="stack2"><h2>سجل عمليات النموذج</h2><p class="mut">كل خطوة على النموذج الحالي مع وقتها، من السحب إلى الاعتماد.</p><div id="t-aud"></div></div></section>
+<style>.gd details{background:var(--panel);border-radius:10px;padding:4px 16px;margin-bottom:8px}.gd summary{cursor:pointer;padding:10px 0;font-weight:700}.gd ol{margin:6px 0;padding-inline-start:22px}.gd p{margin-bottom:8px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}.flds{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.flds input,.flds select{width:100%}
+.wire{direction:ltr;background:#fff;border-radius:10px;padding:8px;overflow-x:auto}.wire svg{min-width:620px;width:100%;display:block}</style>
+<section id="v-guide" hidden><div class="stack2"><h2>دليل الفحوصات</h2><label class="lab" style="max-width:420px">بحث في الدليل<input id="gq" type="search" placeholder="اسم الفحص أو رقم المواصفة" autocomplete="off"></label><div class="gd" id="gd"></div></div></section>
+<section id="v-lab" hidden><div class="stack2"><div><h2>استلام النماذج وجدول الفحص</h2><p>تُسجَّل الدفعة مرة واحدة، ويحصل كل مكعب على رمز عشوائي وباركود. الفاحص يعمل بالرمز، والنتائج تأتي من الجهاز فقط ولا تُكتب يدويًا.</p></div>
+<div class="verd" id="lbSum"></div><p id="lbMsg" role="status" class="good"></p>
+<div class="panel ctl"><h3>فحص قطعة</h3><div class="row"><label class="lab" style="flex:1 1 220px">امسح الباركود أو اكتب الرمز<input id="lbScan" autocomplete="off" dir="ltr" placeholder="AB-1234"></label><button class="go" id="lbScanGo" style="align-self:end">فتح القطعة على الجهاز</button></div></div>
+<h3>جدول الفحص</h3><div id="t-due"></div>
+<div class="panel ctl"><h3>تسجيل دفعة جديدة</h3><div class="flds"><div id="lbC-w"></div><div id="lbP-w"></div><div id="lbE-w"></div></div><div class="flds"><label class="lab">تاريخ الصب<input type="date" id="lbD"></label><label class="lab">صنف الخرسانة<select id="lbG"></select></label><label class="lab">مكعبات بعمر 7 أيام<select id="lb7"></select></label><label class="lab">مكعبات بعمر 28 يومًا<select id="lb28"></select></label></div><div class="row"><button class="go" id="lbGo">تسجيل الدفعة وتوليد الرموز</button></div></div>
+<details class="panel"><summary><b>الدفعات وبيانات الجهات (للمشرف)</b></summary><p class="mut" style="margin-block:8px">لا يفتح الفاحص هذا القسم قبل انتهاء الفحص.</p><div id="t-bat"></div><div id="lbX" class="ctl" hidden style="margin-top:14px"><h3 id="lbXt"></h3><div class="flds"><label class="lab">سبب الإلغاء<select id="lbXw"><option value="">اختر</option><option>خطأ في البيانات</option><option>تلف القطع</option><option>تسجيل مكرر</option><option>غير ذلك</option></select></label><label class="lab" id="lbXow" hidden>السبب<input id="lbXo" autocomplete="off"></label></div><div class="row"><button class="stop" id="lbXy">تأكيد الإلغاء</button><button id="lbXn">رجوع</button></div></div></details>
+<div class="panel ctl"><h3>النسخ الاحتياطي</h3><p class="mut">البيانات محفوظة في هذا المتصفح وحده، ومسح بياناته يحذفها.</p><div class="row"><button id="lbBk">تنزيل نسخة احتياطية</button><label class="lab">استعادة نسخة<input type="file" id="lbRs" accept=".json"></label></div></div>
+</div></section>
+<section id="v-device" hidden><div class="stack2">
+<div><h2>ربط الجهاز الحقيقي</h2><p>قراءة حمل المكبس من حساس ضغط، ورسم المنحنى، وحساب المقاومة. القسم للقراءة فقط، والتحكم بالمكبس يبقى بيد الفاحص.</p></div>
+<div class="two"><div class="panel ctl"><h3>بيانات القطعة</h3><div class="flds"><label class="lab">الفحص<select id="dvType"></select></label><label class="lab">رقم النموذج<input id="dvNo" autocomplete="off"></label><label class="lab">اسم الفاحص<input id="dvBy" autocomplete="off"></label></div><div class="flds" id="dvDims"></div><p id="dvWarn" class="bad"></p>
+<h3>مصدر القراءة</h3><p id="dvSrc"></p><div class="row"><button class="go" id="dvUsb">اتصال بمنفذ USB</button><button id="dvDemo">تشغيل إشارة تجريبية</button><button class="stop" id="dvOff">قطع الاتصال</button></div>
+<details><summary>استيراد ملف قراءات CSV</summary><div class="flds" style="margin-block:10px"><label class="lab">وحدة الزمن<select id="dvTime"><option value="ms">ملي ثانية</option><option value="s">ثانية</option></select></label><label class="lab">وحدة القيمة<select id="dvUnit"><option value="ma">تيار mA</option><option value="kn">حمل kN</option></select></label></div><input type="file" id="dvFile" accept=".csv,.txt" aria-label="ملف القراءات"></details></div>
+<div class="panel ctl"><div class="read"><div><b id="dvF">--</b><span>الحمل kN</span></div><div><b id="dvR">--</b><span>المعدل MPa/ث</span></div><div><b id="dvM">--</b><span>التيار mA</span></div></div><svg id="dvPlot" class="plot" style="height:200px" role="img" aria-label="منحنى حمل الجهاز"></svg><div class="row"><button class="go" id="dvGo">بدء التقاط الفحص</button><button class="stop" id="dvEnd">إنهاء الالتقاط وحفظه</button><button id="dvTare">تصفير الحمل</button></div><p id="dvMsg" role="status" class="mut"></p><div id="dvFail" class="ctl" hidden></div></div></div>
+<div class="panel ctl"><h3>المعايرة</h3><p id="dvCal"></p><p class="mut">ضع جهاز قياس قوة مرجعيًا معتمدًا بين الفكين، وثبّت الحمل، واكتب قراءته هنا. القيم النظرية أدناه تُستخدم فقط قبل المعايرة.</p><div class="flds"><label class="lab">حمل الجهاز المرجعي kN<input id="dvRef" type="number" inputmode="decimal" min="0"></label><label class="lab">مدى الحساس بار<input id="dvRange" type="number" inputmode="decimal" min="1"></label><label class="lab">قطر المكبس مم<input id="dvDia" type="number" inputmode="decimal" min="1"></label></div><div class="row"><button class="go" id="dvAdd">تسجيل نقطة معايرة</button></div><div id="dvPts"></div></div>
+<div class="row" style="justify-content:space-between"><h3>سجل قراءات الجهاز</h3><button id="dvDl">تنزيل السجل CSV</button></div><div id="t-dev"></div>
+<h3>مخطط التوصيل</h3><div class="wire"><svg viewBox="0 0 860 330" font-family="Tahoma,sans-serif" font-size="15" direction="ltr" role="img" aria-label="مخطط توصيل الحساس بالمتحكم"><g fill="#0c5a60"><rect x="14" y="90" width="150" height="120" rx="8"/><rect x="600" y="70" width="120" height="180" rx="8"/><rect x="766" y="110" width="84" height="80" rx="8"/></g><g fill="#eef1f0" stroke="#5f6d6b" stroke-width="2"><rect x="222" y="110" width="120" height="70" rx="8"/><rect x="222" y="24" width="120" height="44" rx="8"/><rect x="456" y="90" width="98" height="140" rx="8"/></g><g fill="#fff" text-anchor="middle"><text x="89" y="140">Press</text><text x="89" y="162">oil line</text><text x="89" y="184" font-size="13">T + valve</text><text x="660" y="96" font-weight="700">ESP32</text><text x="808" y="156">PC</text></g><g fill="#17201f" text-anchor="middle"><text x="282" y="140">Sensor</text><text x="282" y="162" font-size="13">4-20 mA</text><text x="282" y="52">24 V DC</text><text x="505" y="82" font-weight="700">ADS1115</text><text x="482" y="126" font-size="13">A0</text><text x="484" y="212" font-size="13">GND</text><text x="528" y="126" font-size="13">VDD</text><text x="528" y="154" font-size="13">SDA</text><text x="528" y="182" font-size="13">SCL</text><text x="528" y="212" font-size="13">GND</text></g><g fill="none" stroke-width="3"><path d="M164 145h58" stroke="#b07a1c" stroke-width="8"/><path d="M262 68v42" stroke="#c93316"/><path d="M342 145h48v-23M390 122h66" stroke="#1c5fa8"/><path d="M390 145v35" stroke="#1c5fa8"/><path d="M390 216v52M322 68v14h40v186M390 268H362M390 268h40v-60h26" stroke="#17201f"/><path d="M554 122h46" stroke="#c93316"/><path d="M554 150h46" stroke="#1f7a4d"/><path d="M554 178h46" stroke="#7a4fa0"/><path d="M554 208h46" stroke="#17201f"/><path d="M720 150h46" stroke="#5f6d6b"/></g><rect x="379" y="180" width="22" height="36" fill="#fff" stroke="#17201f" stroke-width="2"/><rect x="404" y="112" width="34" height="20" fill="#fff" stroke="#17201f" stroke-width="2"/><g fill="#17201f" font-size="13"><text x="408" y="203">100 Ω</text><text x="403" y="105">10 kΩ</text><text x="250" y="94" text-anchor="end">+</text><text x="332" y="94">−</text><text x="606" y="126" fill="#fff">3V3</text><text x="606" y="154" fill="#fff">GPIO21</text><text x="606" y="182" fill="#fff">GPIO22</text><text x="606" y="212" fill="#fff">GND</text><text x="726" y="142">USB</text><text x="222" y="300">24 V minus, 100 Ω and ADS1115 GND share one point.</text></g></svg></div>
+<p class="bad">زيت المكبس بضغط مئات البارات، والتسرب الدقيق يخترق الجلد. يركّب الوصلة فني هيدروليك بعد تفريغ الضغط، بقطع تتحمل 700 بار، ومن دون تغيير صمام الأمان الأصلي.</p>
+<h3>القطع والكلفة</h3><p class="mut">سعرا الحساسين من مواقع البيع في كانون الأول 2026، وبقية الأرقام تقديرية قبل الشحن. المعايرة المعتمدة غير محسوبة.</p><div id="t-parts"></div>
+<h3>برنامج المتحكم ESP32</h3><p>انسخه إلى Arduino IDE وارفعه على المتحكم.</p><div class="row"><button id="inoCp">نسخ البرنامج</button><button id="inoDl">تنزيل ملف البرنامج</button></div><p id="inoMsg" class="mut" role="status"></p><details><summary>عرض البرنامج</summary><pre dir="ltr" style="overflow-x:auto;font-size:13px" id="ino"></pre></details>
+</div></section>
+<section id="v-app" hidden><div class="stack2"><h2>التطبيق والإصدار</h2><div class="two"><div class="panel ctl"><h3>حالة التطبيق</h3><ul class="set" id="apState"></ul><div class="row"><button class="go" id="apInst" hidden>تثبيت التطبيق</button><button id="apChk">فحص التحديثات</button></div><p id="apMsg" class="mut" role="status"></p></div><div class="panel ctl"><h3>طريقة التثبيت</h3><ol id="apHow" style="margin:0;padding-inline-start:22px"></ol><div id="apQr" class="ctl" hidden><div id="apQrI" class="qr"></div><p class="mut" id="apUrl" dir="ltr" style="overflow-wrap:anywhere"></p><div><button id="apCp">نسخ الرابط</button></div></div></div></div></div></section>
+</main>
+<div id="apOff" class="bar1" hidden>لا يوجد إنترنت. التطبيق يعمل، وبياناتك محفوظة على الجهاز.</div>
+<div id="apBk" class="bar1" hidden>مضى أكثر من أسبوع بلا نسخة احتياطية لبيانات المختبر. <a href="#lab">افتح النسخ الاحتياطي</a></div>
+<div id="apUp" class="toast" role="status" hidden><span>يتوفر إصدار جديد.</span><button class="go" id="apUpGo">تحديث الآن</button></div>
+<div id="apErr" class="toast" role="alert" hidden><span>حدث خطأ غير متوقع. بياناتك المحفوظة لم تتأثر.<br><small id="apErrT" dir="ltr"></small></span><button class="go" id="apErrR">إعادة التشغيل</button><button id="apErrX">إخفاء</button></div>
+
+<script src="assets/three.min.js"></script>
+<script type="text/plain" id="inoSrc">/*
+  قارئ حمل المكبس: حساس ضغط 4-20 mA + مقاومة 100 أوم + ADS1115 + ESP32
+  الإخراج على USB بسرعة 115200، سطر لكل قراءة:  الزمن_ms,التيار_mA
+  قراءة فقط: لا يتحكم هذا البرنامج بالمكبس.
+  التوصيل: SDA=GPIO21 ، SCL=GPIO22 ، ADS1115 VDD=3.3V ، ADDR=GND ، المدخل A0
+*/
+#include <Wire.h>
+
+const uint8_t ADS = 0x48;
+const float SHUNT_OHM = 100.0;      // ضع القيمة المقاسة فعليًا بالأوميتر
+const uint32_t PERIOD_MS = 20;      // 50 قراءة في الثانية
+
+bool writeConfig() {
+  // قناة A0 مقابل الأرضي، مجال 2.048V، قياس مستمر، 250 عينة/ث
+  Wire.beginTransmission(ADS);
+  Wire.write(0x01);
+  Wire.write(0x44);                 // 0100 0100: AIN0، PGA 2.048V، مستمر
+  Wire.write(0xA3);                 // 1010 0011: 250SPS، المقارن معطل
+  return Wire.endTransmission() == 0;
+}
+
+bool readRaw(int16_t &v) {
+  Wire.beginTransmission(ADS);
+  Wire.write(0x00);
+  if (Wire.endTransmission() != 0) return false;
+  if (Wire.requestFrom((int)ADS, 2) != 2) return false;
+  uint8_t hi = Wire.read(), lo = Wire.read();
+  v = (int16_t)((hi << 8) | lo);
+  return true;
+}
+
+void setup() {
+  Serial.begin(115200);
+  Wire.begin(21, 22);
+  Wire.setClock(400000);
+  delay(200);
+  while (!writeConfig()) { Serial.println("# ADS1115 not found"); delay(1000); }
+}
+
+void loop() {
+  static uint32_t next = millis();
+  static float ma = -1;
+  if ((int32_t)(millis() - next) < 0) return;
+  next += PERIOD_MS;
+  int16_t raw;
+  if (!readRaw(raw)) { Serial.println("# read error"); delay(500); writeConfig(); ma = -1; next = millis(); return; }
+  float now = raw * 2.048f / 32768.0f / SHUNT_OHM * 1000.0f;
+  ma = ma < 0 ? now : ma + 0.5f * (now - ma);   // ترشيح خفيف لا يخفي لحظة الانكسار
+  Serial.print(millis());
+  Serial.print(',');
+  Serial.println(ma, 4);
+}
+</script>
+<script src="assets/lab3d.js"></script>
+<script src="assets/main1.js"></script>
+<script src="assets/device.js"></script>
+<script src="assets/lab.js"></script>
+<script src="assets/qrcode.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

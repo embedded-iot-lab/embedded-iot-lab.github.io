@@ -1,0 +1,4 @@
+© 2026 محمد حمزة خضر (Mohammed Hamzah Khudhur). جميع الحقوق محفوظة.
+All rights reserved. No copying, redistribution or reuse without written permission.
+
+يُستثنى من ذلك: assets/three.min.js و assets/qrcode.js برخصة MIT، وخطا IBM Plex Sans Arabic و Alexandria برخصة SIL OFL 1.1.
