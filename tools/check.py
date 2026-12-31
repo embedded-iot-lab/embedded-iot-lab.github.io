@@ -38,6 +38,7 @@ JOINS = {
     'safety-core.js': ['safety-contact.js', 'safety-strike.js'], 'account.html': ['devices.js'], 'courses.js': ['attendance.js', 'timetable.js', 'record.js'],
     'safety.html': ['road-shots.js', 'safety-rec.js', 'road-burst.js', 'safety-drive.js']}
 if os.path.exists('cam-health.js'): JOINS.update({'main.js': ['hallHealth?.see(', 'hallHealth?.end('], 'worker.js': ['blind=!!']})
+if os.path.exists('ops-log.js'): JOINS['main.js'] += ['hallOps?.(', 'hallRemoved?.(', 'hallAnon?.(', 'hallOlder?.deleting', 'hallLeave?.take', 'hallPlan?.(', 'hallStop?.(']; JOINS['worker.js'] += ['e.shade', 'headIn(n)', 'this.chair(', 'nb(']
 for f, need in JOINS.items():
     s = rd(f) if os.path.exists(f) else ''
     bad += [f'{f}: "{x}" is gone; was this file rebuilt from an older copy?' for x in need if x not in s]
