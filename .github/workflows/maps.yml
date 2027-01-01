@@ -1,0 +1,21 @@
+name: main roads
+on:
+  push:
+    branches: [maps-build]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install osmium && curl -fsSL -o iraq.osm.pbf https://download.geofabrik.de/asia/iraq-latest.osm.pbf && ls -la iraq.osm.pbf
+      - run: python3 build_main.py iraq.osm.pbf /tmp/main
+      - uses: actions/checkout@v4
+        with: { ref: main, path: site }
+      - run: |
+          cd site && rm -rf maps/main && cp -r /tmp/main maps/main
+          git config user.name Claude && git config user.email noreply@anthropic.com
+          git add maps/main && git commit -m "Roads between the towns of Iraq from OpenStreetMap (ODbL), kept on the site itself"
+          for i in 1 2 3; do git push && break; git pull --rebase; done
